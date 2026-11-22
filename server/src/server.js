@@ -1,30 +1,30 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-const db = require("./config/db");
+const connectDB = require("./config/db");
+const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/test-db", async (req, res) => {
-  try {
-    const [rows] = await db.query("SELECT 1 + 1 AS result");
-    res.json({ message: "Database connected!", data: rows });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+connectDB();
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "OK", message: "Server is running" });
 });
 
-app.get("/api/movies", async (req, res) => {
-  try {
-    const [rows] = await db.query("SELECT * FROM movies");
-    res.json(rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/admin", require("./routes/adminRoutes"));
+app.use("/api/movies", require("./routes/movieRoutes"));
+app.use("/api/showtimes", require("./routes/showtimeRoutes"));
+app.use("/api/seats", require("./routes/seatRoutes"));
+app.use("/api/bookings", require("./routes/bookingRoutes"));
+app.use("/api/vouchers", require("./routes/voucherRoutes"));
+
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => {
