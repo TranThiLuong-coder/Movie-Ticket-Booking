@@ -1,18 +1,16 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+const dns = require("dns");
+const mongoose = require("mongoose");
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl: {
-    minVersion: 'TLSv1.2',
-    rejectUnauthorized: true
-  },
-  waitForConnections: true,
-  connectionLimit: 10
-});
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
-module.exports = pool;
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("MongoDB connected!");
+  } catch (err) {
+    console.error("MongoDB error:", err.message);
+    process.exit(1);
+  }
+};
+
+module.exports = connectDB;
