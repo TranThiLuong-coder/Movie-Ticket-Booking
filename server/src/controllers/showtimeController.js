@@ -1,0 +1,53 @@
+const mongoose = require('mongoose');
+const Showtime = require('../models/Showtime');
+
+// GET /api/showtimes?date=2026-11-23&movieId=...
+const getShowtimes = async (req, res) => {
+    try {
+        const { date, movieId } = req.query;
+        const filter = {};
+
+        if (movieId && mongoose.Types.ObjectId.isValid(movieId)) {
+            filter.movieId = movieId;
+        }
+
+        if (date) {
+            const startOfDay = new Date(`${date}T00:00:00.000`);
+            const endOfDay = new Date(`${date}T23:59:59.999`);
+            filter.startTime = { $gte: startOfDay, $lte: endOfDay };
+        }
+
+        const showtimes = await Showtime.find(filter)
+        .populate('movieId', 'title poster genres duration ageRating')
+        .populate('roomId', 'name')
+        .sort({ startTime: 1 });
+
+        res.status(200).json(showtimes);
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi lấy lịch chiếu', error: error.message });
+    }
+    };
+
+    // GET /api/showtimes/:id
+    const getShowtimeById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ message: 'ID suất chiếu không hợp lệ' });
+        }
+
+        const showtime = await Showtime.findById(id)
+        .populate('movieId', 'title posterUrl duration')
+        .populate('roomId');
+
+        if (!showtime) {
+        return res.status(404).json({ message: 'Không tìm thấy suất chiếu' });
+        }
+
+        res.status(200).json(showtime);
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi lấy chi tiết suất chiếu', error: error.message });
+    }
+};
+
+module.exports = { getShowtimes, getShowtimeById };

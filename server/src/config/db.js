@@ -1,18 +1,32 @@
-const mysql = require('mysql2/promise');
 require('dotenv').config();
+const dns = require('dns');
+const mongoose = require('mongoose');
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl: {
-    minVersion: 'TLSv1.2',
-    rejectUnauthorized: true
-  },
-  waitForConnections: true,
-  connectionLimit: 10
+if (process.env.USE_CUSTOM_DNS === 'true') {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
+
+mongoose.connection.on('error', (err) => {
+  console.error('Lỗi MongoDB sau khi kết nối:', err.message);
+});
+mongoose.connection.on('disconnected', () => {
+  console.warn('MongoDB đã ngắt kết nối');
 });
 
-module.exports = pool;
+const connectDB = async () => {
+  try {
+    if (!process.env.MONGODB_URI) {
+      throw new Error('Thiếu MONGODB_URI trong file .env');
+    }
+
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+    });
+    console.log('Kết nối MongoDB thành công!');
+  } catch (error) {
+    console.error('Lỗi kết nối MongoDB:', error.message);
+    process.exit(1);
+  }
+};
+
+module.exports = connectDB;
