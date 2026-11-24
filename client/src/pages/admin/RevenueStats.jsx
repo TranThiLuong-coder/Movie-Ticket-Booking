@@ -1,0 +1,109 @@
+import { useEffect, useState } from "react";
+import api from "../../api/axios";
+
+// Dữ liệu minh họa theo Figma, chỉ hiện khi chưa có booking thật
+const DEMO_MOVIES = [
+  { title: "Bên kia đường chân trời", revenue: 420e6 },
+  { title: "Thành phố không ngủ", revenue: 315e6 },
+  { title: "Mùa hè năm ấy", revenue: 240e6 },
+  { title: "Khu rừng kỳ diệu", revenue: 180e6 },
+];
+const DEMO_DAYS = [
+  { date: "2026-11-13", tickets: 120, revenue: 18e6 },
+  { date: "2026-11-14", tickets: 98, revenue: 14.7e6 },
+];
+
+const toMillion = (v) => `${(v / 1e6).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} triệu`;
+const fmtDate = (d) => d.split("-").reverse().join("/");
+
+export default function RevenueStats() {
+  const [data, setData] = useState({ byMovie: [], byDay: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api
+      .get("/admin/stats/revenue")
+      .then((res) => setData(res.data))
+      .catch((err) => setError(err.response?.data?.message || "Không tải được thống kê"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const isDemo = !loading && data.byMovie.length === 0 && data.byDay.length === 0;
+  const byMovie = isDemo ? DEMO_MOVIES : data.byMovie;
+  const byDay = isDemo ? DEMO_DAYS : data.byDay;
+  const max = Math.max(...byMovie.map((m) => m.revenue), 1);
+  const tag = isDemo ? "Dữ liệu minh họa" : "Dữ liệu thực";
+
+  return (
+    <>
+      <h1 className="ad-title">Thống kê doanh thu</h1>
+      <p className="ad-sub">Theo dõi doanh thu và hiệu quả kinh doanh hệ thống</p>
+
+      {error && <p className="ad-alert ad-alert--error">{error}</p>}
+
+      <section className="ad-card">
+        <div className="ad-card-head">
+          <div>
+            <h2>Doanh thu theo phim</h2>
+            <p className="ad-note" style={{ margin: "4px 0 0" }}>So sánh doanh thu vé • Đơn vị: triệu đồng</p>
+          </div>
+          <span className="ad-tag">{tag}</span>
+        </div>
+
+        {loading ? (
+          <p className="ad-empty">Đang tải...</p>
+        ) : (
+          <div className="ad-chart">
+            {byMovie.map((m) => (
+              <div className="ad-bar-row" key={m.title}>
+                <span className="ad-bar-label">{m.title}</span>
+                <div className="ad-bar-track">
+                  <div className="ad-bar-wrap" style={{ width: `${(m.revenue / max) * 80}%` }}>
+                    <div className="ad-bar" style={{ width: "100%" }} />
+                    <span className="ad-bar-value" style={{ left: "100%" }}>{toMillion(m.revenue)}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {isDemo && (
+          <p className="ad-note">Số liệu mẫu dùng để minh họa bố cục, chưa phải doanh thu thực tế.</p>
+        )}
+      </section>
+
+      <section className="ad-card">
+        <div className="ad-card-head">
+          <div>
+            <h2>Doanh thu theo ngày</h2>
+            <p className="ad-note" style={{ margin: "4px 0 0" }}>So sánh doanh thu vé • Đơn vị: triệu đồng</p>
+          </div>
+          <span className="ad-tag">{tag}</span>
+        </div>
+
+        <table className="ad-table">
+          <thead>
+            <tr>
+              <th>Ngày chiếu</th>
+              <th>Số vé bán</th>
+              <th>Doanh thu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {byDay.map((d) => (
+              <tr key={d.date}>
+                <td className="strong">{fmtDate(d.date)}</td>
+                <td>{d.tickets}</td>
+                <td className="is-lime">{toMillion(d.revenue)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {isDemo && (
+          <p className="ad-note">Số liệu mẫu dùng để minh họa bố cục, chưa phải doanh thu thực tế.</p>
+        )}
+      </section>
+    </>
+  );
+}

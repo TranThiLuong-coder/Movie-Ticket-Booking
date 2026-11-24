@@ -1,0 +1,45 @@
+.acm {
+  position: relative;
+  display: inline-block;
+}
+.acm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+.acm-caret {
+  font-size: 11px;
+}
+.acm-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  min-width: 190px;
+  padding: 6px;
+  background: #1e1a22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.acm-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: #e8e6ee;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acm-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.acm-item--danger {
+  color: #ff7b72;
+}

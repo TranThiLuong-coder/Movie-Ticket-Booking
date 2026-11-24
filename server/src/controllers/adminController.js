@@ -1,0 +1,306 @@
+const mongoose = require("mongoose");
+const { pick } = require("../utils/schemaPick");
+
+// Nạp model theo tên; nếu file không tồn tại thì thử lấy model đã đăng ký
+const load = (name) => {
+  try {
+    return require(`../models/${name}`);
+  } catch {
+    return mongoose.models[name];
+  }
+};
+const need = (Model, name) => {
+  if (!Model) throw new Error(`Không tìm thấy model ${name} trong server/src/models`);
+  return Model;
+};
+const Movie = () => need(load("Movie"), "Movie");
+const Room = () => need(load("Room"), "Room");
+const Showtime = () => need(load("Showtime"), "Showtime");
+const Booking = () => need(load("Booking"), "Booking");
+
+const STATUSES = ["NOW_SHOWING", "COMING_SOON"];
+
+// Điền giá trị mặc định cho các field bắt buộc mà form admin không có
+const fillDefaults = (Model, data, defaults) => {
+  Object.entries(defaults).forEach(([k, v]) => {
+    if (Model.schema.path(k) && data[k] === undefined) data[k] = v;
+  });
+  return data;
+};
+
+/* ===================== PHIM ===================== */
+const toMovie = (m) => ({
+  id: m._id,
+  title: m.title,
+  genre: (m.genres && m.genres[0]) || m.genre || "",
+  duration: m.duration,
+  status: m.status,
+  releaseDate: m.releaseDate,
+});
+
+exports.listMovies = async (req, res, next) => {
+  try {
+    const movies = await Movie().find().sort({ createdAt: -1 });
+    res.json({ movies: movies.map(toMovie) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.createMovie = async (req, res, next) => {
+  try {
+    const { title, genre, duration, status, releaseDate } = req.body;
+    if (!title?.trim()) return res.status(400).json({ message: "Vui lòng nhập tên phim" });
+    if (!genre) return res.status(400).json({ message: "Vui lòng chọn thể loại" });
+    if (!(Number(duration) > 0))
+      return res.status(400).json({ message: "Thời lượng phải lớn hơn 0 phút" });
+    if (!STATUSES.includes(status))
+      return res.status(400).json({ message: "Vui lòng chọn trạng thái" });
+    if (!releaseDate || isNaN(new Date(releaseDate)))
+      return res.status(400).json({ message: "Ngày khởi chiếu không hợp lệ" });
+
+    const data = fillDefaults(
+      Movie(),
+      {
+        title: title.trim(),
+        genres: [genre],
+        duration: Number(duration),
+        status,
+        releaseDate: new Date(releaseDate),
+      },
+      {
+        description: "Đang cập nhật nội dung",
+        poster: "https://placehold.co/300x450?text=Poster",
+        trailer: "https://www.youtube.com",
+        ageRating: "P",
+      }
+    );
+    const movie = await Movie().create(data);
+    res.status(201).json({ movie: toMovie(movie) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.updateMovie = async (req, res, next) => {
+  try {
+    const { title, genre, duration, status, releaseDate } = req.body;
+    const update = {};
+    if (title) update.title = title.trim();
+    if (genre) update.genres = [genre];
+    if (duration) update.duration = Number(duration);
+    if (STATUSES.includes(status)) update.status = status;
+    if (releaseDate) update.releaseDate = new Date(releaseDate);
+
+    const movie = await Movie().findByIdAndUpdate(req.params.id, update, { new: true });
+    if (!movie) return res.status(404).json({ message: "Không tìm thấy phim" });
+    res.json({ movie: toMovie(movie) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.deleteMovie = async (req, res, next) => {
+  try {
+    const f = stFields();
+    const used = await Showtime().exists({ [f.movie]: req.params.id });
+    if (used) {
+      return res
+        .status(400)
+        .json({ message: "Phim đang có suất chiếu, hãy xóa suất chiếu trước" });
+    }
+    const movie = await Movie().findByIdAndDelete(req.params.id);
+    if (!movie) return res.status(404).json({ message: "Không tìm thấy phim" });
+    res.json({ message: "Đã xóa phim" });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ===================== PHÒNG CHIẾU ===================== */
+exports.listRooms = async (req, res, next) => {
+  try {
+    const R = Room();
+    const colField = pick(R, ["seatsPerRow", "seatsPerRows", "columnsCount", "colsCount"]);
+    const rooms = await R.find().sort({ name: 1 });
+    res.json({
+      rooms: rooms.map((r) => {
+        const rows = r.rowsCount || 0;
+        const cols = colField ? r[colField] : 0;
+        return {
+          id: r._id,
+          name: r.name,
+          rows,
+          cols,
+          totalSeats: (r.seats && r.seats.length) || rows * cols,
+        };
+      }),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ===================== SUẤT CHIẾU ===================== */
+function stFields() {
+  const S = Showtime();
+  const f = {
+    movie: pick(S, ["movie", "movieId"]),
+    room: pick(S, ["room", "roomId"]),
+    start: pick(S, ["startTime", "startAt", "start", "showTime", "time", "date"]),
+    end: pick(S, ["endTime", "endAt", "end"]),
+    price: pick(S, ["price", "basePrice", "ticketPrice", "standardPrice"]),
+  };
+  if (!f.movie || !f.room || !f.start) {
+    throw new Error(
+      "Model Showtime không có field phim/phòng/giờ chiếu như dự đoán, hãy gửi ảnh file Showtime.js để chỉnh lại"
+    );
+  }
+  return f;
+}
+
+const BUFFER_MIN = 15; // nghỉ giữa 2 suất
+
+exports.listShowtimes = async (req, res, next) => {
+  try {
+    const f = stFields();
+    const list = await Showtime()
+      .find()
+      .populate(f.movie, "title duration")
+      .populate(f.room, "name")
+      .sort({ [f.start]: 1 });
+    res.json({
+      showtimes: list.map((s) => ({
+        id: s._id,
+        movieTitle: s[f.movie]?.title || "(phim đã xóa)",
+        roomName: s[f.room]?.name || "(phòng đã xóa)",
+        start: s[f.start],
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.createShowtime = async (req, res, next) => {
+  try {
+    const f = stFields();
+    const { movieId, roomId, date, time, price } = req.body;
+    if (!movieId) return res.status(400).json({ message: "Vui lòng chọn phim" });
+    if (!roomId) return res.status(400).json({ message: "Vui lòng chọn phòng chiếu" });
+    if (!date || !time) return res.status(400).json({ message: "Vui lòng nhập ngày và giờ chiếu" });
+
+    const movie = await Movie().findById(movieId);
+    const room = await Room().findById(roomId);
+    if (!movie) return res.status(404).json({ message: "Không tìm thấy phim" });
+    if (!room) return res.status(404).json({ message: "Không tìm thấy phòng chiếu" });
+
+    const start = new Date(`${date}T${time}:00+07:00`);
+    if (isNaN(start)) return res.status(400).json({ message: "Ngày giờ không hợp lệ" });
+    const end = new Date(start.getTime() + ((movie.duration || 0) + BUFFER_MIN) * 60000);
+
+    // Kiểm tra trùng giờ trong cùng một phòng
+    const sameRoom = await Showtime().find({ [f.room]: roomId }).populate(f.movie, "duration");
+    const conflict = sameRoom.some((s) => {
+      const s0 = new Date(s[f.start]);
+      const e0 =
+        f.end && s[f.end]
+          ? new Date(s[f.end])
+          : new Date(s0.getTime() + ((s[f.movie]?.duration || 120) + BUFFER_MIN) * 60000);
+      return start < e0 && end > s0;
+    });
+    if (conflict) {
+      return res.status(400).json({ message: "Phòng này đã có suất chiếu trùng giờ" });
+    }
+
+    const doc = { [f.movie]: movieId, [f.room]: roomId, [f.start]: start };
+    if (f.end) doc[f.end] = end;
+    if (f.price) doc[f.price] = Number(price) || 90000;
+    if (Showtime().schema.path("seats") && room.seats?.length) {
+      doc.seats = room.seats.map((s) => ({
+        seatCode: s.seatCode,
+        seatType: s.seatType,
+        status: "AVAILABLE",
+      }));
+    }
+
+    const created = await Showtime().create(doc);
+    res.status(201).json({ id: created._id });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.deleteShowtime = async (req, res, next) => {
+  try {
+    const bShowtime = pick(Booking(), ["showtime", "showtimeId"]);
+    if (bShowtime) {
+      const booked = await Booking().exists({ [bShowtime]: req.params.id });
+      if (booked) {
+        return res.status(400).json({ message: "Suất chiếu đã có vé được đặt, không thể xóa" });
+      }
+    }
+    const st = await Showtime().findByIdAndDelete(req.params.id);
+    if (!st) return res.status(404).json({ message: "Không tìm thấy suất chiếu" });
+    res.json({ message: "Đã xóa suất chiếu" });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ===================== THỐNG KÊ DOANH THU ===================== */
+exports.revenueStats = async (req, res, next) => {
+  try {
+    const B = Booking();
+    const bf = {
+      showtime: pick(B, ["showtime", "showtimeId"]),
+      price: pick(B, ["totalPrice", "totalAmount", "total", "amount", "finalPrice", "price"]),
+      seats: pick(B, ["seats", "seatCodes", "selectedSeats"]),
+      status: pick(B, ["status", "paymentStatus"]),
+    };
+    if (!bf.showtime || !bf.price) {
+      throw new Error(
+        "Model Booking không có field suất chiếu/tổng tiền như dự đoán, hãy gửi ảnh file Booking.js để chỉnh lại"
+      );
+    }
+    const f = stFields();
+
+    const bookings = await B.find().populate({
+      path: bf.showtime,
+      populate: { path: f.movie, select: "title" },
+    });
+
+    const byMovie = new Map();
+    const byDay = new Map();
+
+    bookings.forEach((b) => {
+      if (bf.status && /cancel|huy|hủy|fail/i.test(String(b[bf.status]))) return;
+      const st = b[bf.showtime];
+      if (!st) return;
+
+      const revenue = Number(b[bf.price]) || 0;
+      const tickets = bf.seats && Array.isArray(b[bf.seats]) ? b[bf.seats].length : 1;
+
+      const title = st[f.movie]?.title || "Khác";
+      const m = byMovie.get(title) || { title, revenue: 0, tickets: 0 };
+      m.revenue += revenue;
+      m.tickets += tickets;
+      byMovie.set(title, m);
+
+      const day = new Date(st[f.start]).toLocaleDateString("sv-SE", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      }); // yyyy-mm-dd
+      const d = byDay.get(day) || { date: day, revenue: 0, tickets: 0 };
+      d.revenue += revenue;
+      d.tickets += tickets;
+      byDay.set(day, d);
+    });
+
+    res.json({
+      byMovie: [...byMovie.values()].sort((a, b) => b.revenue - a.revenue),
+      byDay: [...byDay.values()].sort((a, b) => (a.date < b.date ? 1 : -1)),
+    });
+  } catch (err) {
+    next(err);
+  }
+};

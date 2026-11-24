@@ -1,0 +1,284 @@
+/* Trang Tài khoản + header người dùng - theo Figma BHC.CINE */
+.pf-page,
+.uh {
+  --pf-bg: #1a2130;
+  --pf-card: #212c36;
+  --pf-line: rgba(255, 255, 255, 0.08);
+  --pf-muted: #aeb8c6;
+  --pf-orange: #ff8c42;
+}
+.pf-page {
+  min-height: 100vh;
+  background: var(--pf-bg);
+  color: #fff;
+  box-sizing: border-box;
+}
+.pf-page *,
+.uh * {
+  box-sizing: border-box;
+}
+
+/* Header người dùng */
+.uh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  border-bottom: 1px solid var(--pf-line);
+  background: var(--pf-bg);
+}
+.uh-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+}
+.uh-logo {
+  font-size: 22px;
+  font-weight: 800;
+}
+.uh-tagline {
+  color: var(--pf-muted);
+  font-size: 11px;
+}
+.uh-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.uh-pill {
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #2a3445;
+  color: #d5dbe6;
+  font-size: 13px;
+  text-decoration: none;
+}
+.uh-pill--primary {
+  background: var(--pf-orange);
+  color: #1a1208;
+  font-weight: 700;
+}
+
+/* Nội dung */
+.pf-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.pf-crumb {
+  margin: 0 0 8px;
+  color: var(--pf-muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.pf-crumb a {
+  color: var(--pf-muted);
+  text-decoration: none;
+}
+.pf-title {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 800;
+}
+.pf-sub {
+  margin: 0 0 24px;
+  color: var(--pf-muted);
+  font-size: 14px;
+}
+.pf-alert {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pf-alert--error {
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  color: #ff8f8f;
+}
+.pf-alert--ok {
+  background: rgba(120, 220, 140, 0.1);
+  border: 1px solid rgba(120, 220, 140, 0.35);
+  color: #8fe3a2;
+}
+
+.pf-card {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+  border-radius: 16px;
+}
+.pf-profile {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.pf-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border: 3px solid var(--pf-orange);
+  border-radius: 50%;
+  background: #3a2a1d;
+  color: var(--pf-orange);
+  font-size: 34px;
+  font-weight: 800;
+}
+.pf-info {
+  flex: 1;
+}
+.pf-info p {
+  margin: 4px 0 0;
+  color: var(--pf-muted);
+  font-size: 13px;
+}
+.pf-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pf-name-row h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.pf-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(120, 220, 140, 0.15);
+  color: #8fe3a2;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pf-btn {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pf-orange);
+  color: #1a1208;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pf-btn:disabled {
+  opacity: 0.6;
+}
+.pf-btn--ghost {
+  background: #2e3a4a;
+  color: #fff;
+}
+
+/* Form sửa hồ sơ */
+.pf-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+.pf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-form h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.pf-form label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.pf-form input {
+  height: 42px;
+  padding: 0 12px;
+  background: #141a26;
+  border: 1px solid #2e3a4a;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+.pf-form input:focus {
+  border-color: var(--pf-orange);
+}
+.pf-form .pf-btn {
+  margin-top: 10px;
+  align-self: flex-start;
+}
+
+/* Vé của tôi */
+.pf-tickets-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.pf-tickets-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.pf-tickets-head p {
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: 13px;
+}
+.pf-count {
+  color: var(--pf-muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.pf-empty {
+  padding: 28px;
+  background: var(--pf-card);
+  border: 1px dashed var(--pf-line);
+  border-radius: 12px;
+  color: var(--pf-muted);
+  text-align: center;
+  font-size: 14px;
+}
+.pf-ticket {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 20px 24px;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+  border-radius: 14px;
+}
+.pf-ticket h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.pf-ticket p {
+  margin: 2px 0;
+  color: var(--pf-muted);
+  font-size: 13px;
+}
+.pf-ticket-side strong {
+  font-size: 20px;
+}
+
+@media (max-width: 760px) {
+  .uh {
+    padding: 14px 16px;
+  }
+  .uh-tagline {
+    display: none;
+  }
+  .pf-profile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pf-edit-grid {
+    grid-template-columns: 1fr;
+  }
+}
