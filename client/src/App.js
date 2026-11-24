@@ -1,10 +1,27 @@
+import { Routes, Route } from "react-router-dom";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import AdminRoute from "./components/AdminRouter";
+
 function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900">
-      <h1 className="text-3xl font-bold text-red-500">
-        Tailwind OK - Movie Ticket Booking
-      </h1>
-    </div>
+    <Routes>
+      {/* Trang chủ tạm thời, người làm trang chủ sẽ thay sau */}
+      <Route path="/" element={<div style={{ color: "white", padding: 24 }}>Trang chủ</div>} />
+
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      {/* Trang admin: chỉ tài khoản admin vào được */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <div style={{ color: "white", padding: 24 }}>Trang Admin (sẽ làm tiếp)</div>
+          </AdminRoute>
+        }
+      />
+    </Routes>
   );
 }
 
