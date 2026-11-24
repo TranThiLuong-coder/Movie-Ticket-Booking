@@ -16,6 +16,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/users", require("./routes/users"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/movies", require("./routes/movieRoutes"));
 app.use("/api/showtimes", require("./routes/showtimeRoutes"));
