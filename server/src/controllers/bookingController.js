@@ -63,3 +63,32 @@ exports.createBooking = async (req, res, next) => {
     next(error);
   }
 };
+
+
+exports.getBookingById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const booking = await Booking.findById(id).populate({
+      path: 'showtime',
+      populate: [
+        { path: 'movie', select: 'title posterUrl duration' },
+        { path: 'room', select: 'name' }
+      ]
+    });
+
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy thông tin vé này!'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: booking
+    });
+  } catch (error) {
+    next(error);
+  }
+};
