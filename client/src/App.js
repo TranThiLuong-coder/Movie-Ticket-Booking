@@ -1,24 +1,29 @@
-import logo from './logo.svg';
-import './App.css';
+import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Schedules from './pages/Schedules';
+import MovieDetail from './pages/MovieDetail';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/schedules" element={<Schedules />} />
+        <Route path="/movies/:id" element={<MovieDetail />} />
+        <Route
+          path="/account"
+          element={
+            <div className="min-h-screen bg-[#0e1316] px-5 py-10 text-center text-white">
+              <h2 className="text-xl font-bold">Tài khoản của tôi</h2>
+              <p className="mt-2 text-gray-400">Trang tài khoản đang được hoàn thiện.</p>
+            </div>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

@@ -39,7 +39,6 @@ const getMovies = async (req, res) => {
     }
     };
 
-    // GET /api/movies/top
     const getTopMovies = async (req, res) => {
         try {
             const movies = await Movie.find({ status: 'NOW_SHOWING' })
@@ -51,7 +50,6 @@ const getMovies = async (req, res) => {
         }
     };
 
-    // GET /api/movies/:id
     const getMovieById = async (req, res) => {
     try {
         const { id } = req.params;

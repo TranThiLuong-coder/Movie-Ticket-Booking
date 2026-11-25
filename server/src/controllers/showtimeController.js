@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const Showtime = require('../models/Showtime');
 
-// GET /api/showtimes?date=2026-11-23&movieId=...
 const getShowtimes = async (req, res) => {
     try {
         const { date, movieId } = req.query;
@@ -28,7 +27,6 @@ const getShowtimes = async (req, res) => {
     }
     };
 
-    // GET /api/showtimes/:id
     const getShowtimeById = async (req, res) => {
     try {
         const { id } = req.params;
