@@ -1,28 +1,60 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
-const bookedSeatSchema = new mongoose.Schema(
-  {
-    seatCode: { type: String, required: true },
-    seatType: { type: String, enum: ["STANDARD", "VIP", "DOUBLE"], required: true },
-    price: { type: Number, required: true },
-  },
-  { _id: false }
-);
-
+//Cấu trúc vé trong DB:
 const bookingSchema = new mongoose.Schema(
   {
-    bookingCode: { type: String, required: true, unique: true },
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    showtimeId: { type: mongoose.Schema.Types.ObjectId, ref: "Showtime", required: true },
-    voucherId: { type: mongoose.Schema.Types.ObjectId, ref: "Voucher", default: null },
-    seats: [bookedSeatSchema],
-    totalAmount: { type: Number, required: true },
-    discountAmount: { type: Number, default: 0 },
-    finalAmount: { type: Number, required: true },
-    paymentMethod: { type: String, enum: ["QR", "MOMO", "CASH"], default: "QR" },
-    status: { type: String, enum: ["PENDING", "CONFIRMED", "CANCELLED"], default: "PENDING" },
+    // Mã vé hiển thị cho khách
+    bookingCode: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+
+    // Người mua vé 
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: false, // Khách chưa login vẫn test đc
+    },
+
+    // Suất chiếu 
+    showtime: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Showtime',
+      required: true,
+    },
+
+    // Danh sách các ghế khách đã chọn 
+    seats: [
+      {
+        seatCode: { type: String, required: true }, 
+        type: { type: String, default: 'STANDARD' }, // 'STANDARD', 'VIP', 'DOUBLE'
+        price: { type: Number, required: true },   
+      },
+    ],
+
+    // Tổng số tiền phải trả
+    totalAmount: {
+      type: Number,
+      required: true,
+    },
+
+    // Hình thức trả tiền: MOMO, VNPAY, ATM
+    paymentMethod: {
+      type: String,
+      default: 'MOMO',
+    },
+
+    // Trạng thái vé: 'CONFIRMED' (thành công) or 'CANCELLED' (đã hủy)
+    status: {
+      type: String,
+      enum: ['CONFIRMED', 'CANCELLED'],
+      default: 'CONFIRMED',
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true, // Tự động lưu ngày giờ tạo vé (createdAt)
+  }
 );
 
-module.exports = mongoose.model("Booking", bookingSchema);
+module.exports = mongoose.model('Booking', bookingSchema);
