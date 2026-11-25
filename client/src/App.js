@@ -1,9 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Schedules from './pages/Schedules';
-import MovieDetail from './pages/MovieDetail';
+import Navbar from './components/common/Navbar';
+import Home from './components/Home';
+import Schedules from './components/Schedules';
+import MovieDetail from './components/MovieDetail';
 
 function App() {
   return (

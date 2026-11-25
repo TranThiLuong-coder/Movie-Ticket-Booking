@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import MovieCard from "../components/MovieCard";
+import MovieCard from "./MovieCard";
 import { getMovies } from "../services/movieService";
 import useDebounce from "../hooks/useDebounce";
 
