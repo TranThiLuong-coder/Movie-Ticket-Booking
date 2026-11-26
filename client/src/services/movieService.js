@@ -1,4 +1,4 @@
-import api from './api';
+import api from './axiosClient';
 
 export const getMovies = async (params = {}) => {
     const res = await api.get('/movies', { params });

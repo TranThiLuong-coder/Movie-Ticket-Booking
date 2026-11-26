@@ -1,8 +1,25 @@
 const mongoose = require('mongoose');
 
-const roomSchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    capacity: { type: Number, default: 60 },
-});
+const seatTemplateSchema = new mongoose.Schema(
+  {
+    seatCode: { type: String, required: true },
+    row: { type: String, required: true },
+    number: { type: Number, required: true },
+    seatType: { type: String, enum: ["STANDARD", "VIP", "DOUBLE"], default: "STANDARD" },
+  },
+  { _id: false }
+);
 
-module.exports = mongoose.model('Room', roomSchema);
+const roomSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, unique: true, trim: true },
+    rowsCount: { type: Number, required: true, default: 8 },
+    seatsPerRow: { type: Number, required: true, default: 8 },
+    vipRows: [{ type: String, trim: true }],
+    status: { type: String, enum: ["ACTIVE", "MAINTENANCE"], default: "ACTIVE" },
+    seats: [seatTemplateSchema]
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model("Room", roomSchema);

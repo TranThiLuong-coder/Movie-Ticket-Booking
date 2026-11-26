@@ -1,29 +1,51 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Navbar from './components/common/Navbar';
-import Home from './components/Home';
-import Schedules from './components/Schedules';
-import MovieDetail from './components/MovieDetail';
+import React from "react";
+import { Routes, Route } from "react-router-dom";
+import Home from "./components/Home";
+import Schedules from "./components/Schedules";
+import MovieDetail from "./components/MovieDetail";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
+import AdminRoute from "./components/AdminRouter";
+import ProtectedRoute from "./components/ProtectedRouter";
+import AdminLayout from "./components/AdminLayout";
+import RevenueStats from "./pages/admin/RevenueStats";
+import MovieManager from "./pages/admin/MovieManager";
+import ShowtimeManager from "./pages/admin/ShowtimeManager";
+import RoomManager from "./pages/admin/RoomManager";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/schedules" element={<Schedules />} />
-        <Route path="/movies/:id" element={<MovieDetail />} />
-        <Route
-          path="/account"
-          element={
-            <div className="min-h-screen bg-[#0e1316] px-5 py-10 text-center text-white">
-              <h2 className="text-xl font-bold">Tài khoản của tôi</h2>
-              <p className="mt-2 text-gray-400">Trang tài khoản đang được hoàn thiện.</p>
-            </div>
-          }
-        />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/schedules" element={<Schedules />} />
+      <Route path="/movies/:id" element={<MovieDetail />} />
+
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminLayout />
+          </AdminRoute>
+        }
+      >
+        <Route index element={<RevenueStats />} />
+        <Route path="movies" element={<MovieManager />} />
+        <Route path="showtimes" element={<ShowtimeManager />} />
+        <Route path="rooms" element={<RoomManager />} />
+      </Route>
+    </Routes>
   );
 }
 

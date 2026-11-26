@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { getMovieById } from "../services/movieService";
-import { getShowtimes } from "../services/showtimeService";
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+// Đổi lại thành '../api/axios' nếu nhóm bạn đặt cấu hình axios ở src/api/axios.js
+import axiosClient from '../services/axiosClient';
 
 const getYoutubeEmbedUrl = (url) => {
-    if (!url) return "";
-    const match = url.match(/(?:v=|youtu\.be\/)([^&?/]+)/);
-    return match ? `https://www.youtube.com/embed/${match[1]}` : "";
+    if (!url || typeof url !== 'string') return '';
+    const match = url.match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    );
+    return match ? `https://www.youtube.com/embed/${match[1]}` : '';
 };
 
 const MovieDetail = () => {
@@ -16,28 +18,52 @@ const MovieDetail = () => {
     const [movie, setMovie] = useState(null);
     const [showtimes, setShowtimes] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         let isMounted = true;
-        const fetchDetail = async () => {
+
+        const fetchMovieData = async () => {
         try {
             setLoading(true);
-            const [movieRes, stRes] = await Promise.all([
-            getMovieById(id),
-            getShowtimes({ movieId: id }),
-            ]);
+            setError('');
+
+            const movieRes = await axiosClient.get(`/movies/${id}`);
+            // Tương thích cả 2 kiểu response: trả trực tiếp object hoặc bọc trong .data
+            const movieData = movieRes?.data?.data || movieRes?.data || movieRes;
+
+            if (!movieData || !movieData._id) {
+            throw new Error('Không tìm thấy thông tin phim');
+            }
+
+            let showtimeData = [];
+            try {
+            const stRes = await axiosClient.get(`/showtimes?movieId=${id}`);
+            const rawSt = stRes?.data?.data || stRes?.data || stRes;
+            showtimeData = Array.isArray(rawSt) ? rawSt : [];
+            } catch {
+            showtimeData = [];
+            }
+
             if (isMounted) {
-            setMovie(movieRes?.data || movieRes);
-            const list = Array.isArray(stRes) ? stRes : stRes?.data || stRes?.showtimes || [];
-            setShowtimes(list);
+            setMovie(movieData);
+            setShowtimes(showtimeData);
             }
         } catch (err) {
-            console.error("Lỗi tải chi tiết phim:", err);
+            if (isMounted) {
+            setError(err?.response?.data?.message || err.message || 'Lỗi tải chi tiết phim');
+            }
         } finally {
-            if (isMounted) setLoading(false);
+            if (isMounted) {
+            setLoading(false);
+            }
         }
         };
-        fetchDetail();
+
+        if (id) {
+        fetchMovieData();
+        }
+
         return () => {
         isMounted = false;
         };
@@ -45,125 +71,161 @@ const MovieDetail = () => {
 
     if (loading) {
         return (
-        <main className="flex min-h-screen items-center justify-center bg-[#0f1417] text-slate-400">
+        <div className="min-h-screen bg-[#0e1316] text-gray-300 flex items-center justify-center">
             Đang tải thông tin phim...
-        </main>
+        </div>
         );
     }
 
-    if (!movie) {
+    if (error || !movie) {
         return (
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0f1417] text-white">
-            <p className="text-slate-400">Không tìm thấy phim.</p>
-            <Link to="/" className="rounded-lg bg-[#ff7347] px-4 py-2 text-sm font-semibold">
-            Về trang chủ
-            </Link>
-        </main>
+        <div className="min-h-screen bg-[#0e1316] text-white flex flex-col items-center justify-center px-4">
+            <p className="text-red-400 font-semibold mb-4">{error || 'Không tìm thấy phim'}</p>
+            <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="px-4 py-2 bg-[#f9734b] hover:bg-[#e55e36] rounded-lg font-bold text-sm"
+            >
+            Quay lại trang chủ
+            </button>
+        </div>
         );
     }
 
     const embedUrl = getYoutubeEmbedUrl(movie.trailer);
+    const isComingSoon = movie.status === 'COMING_SOON';
+    const releaseDateStr = movie.releaseDate
+        ? new Date(movie.releaseDate).toLocaleDateString('vi-VN')
+        : 'Đang cập nhật';
 
     return (
-        <main className="min-h-screen bg-[#0f1417] pb-16 text-white">
-        <div className="mx-auto max-w-6xl space-y-10 px-4 pt-8 md:px-6">
-            <Link to="/" className="inline-block text-xs text-slate-400 hover:text-white">
-            ← Quay lại trang chủ
-            </Link>
+        <div className="min-h-screen bg-[#0e1316] text-white py-8 px-4">
+        <div className="max-w-5xl mx-auto">
+            <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="mb-6 text-sm text-gray-400 hover:text-[#f9734b] transition-colors"
+            >
+            ← Quay lại
+            </button>
 
-            {/* Thông tin chính */}
-            <section className="grid grid-cols-1 gap-8 md:grid-cols-12">
-            <div className="md:col-span-4">
-                <img
-                src={movie.poster}
+            {/* Thông tin chính của phim */}
+            <div className="bg-[#182026] rounded-2xl p-6 flex flex-col md:flex-row gap-6 border border-[#26313a]">
+            <img
+                src={movie.poster || 'https://placehold.co/300x450/182026/9ca3af?text=No+Poster'}
                 alt={movie.title}
-                className="aspect-[2/3] w-full rounded-xl border border-white/10 object-cover shadow-xl"
-                />
+                className="w-full md:w-64 h-96 object-cover rounded-xl shrink-0"
+            />
+
+            <div className="flex-1 flex flex-col justify-between">
+                <div>
+                <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                    <span className="px-2.5 py-0.5 rounded bg-[#f9734b]/20 text-[#f9734b] border border-[#f9734b]/40 text-xs font-bold">
+                    {movie.ageRating || 'P'}
+                    </span>
+                    <span
+                    className={`px-2.5 py-0.5 rounded text-xs font-bold ${
+                        isComingSoon
+                        ? 'bg-amber-500/20 text-amber-300'
+                        : 'bg-emerald-500/20 text-emerald-300'
+                    }`}
+                    >
+                    {isComingSoon ? 'Sắp chiếu' : 'Đang chiếu'}
+                    </span>
+                </div>
+
+                <h1 className="text-2xl md:text-3xl font-bold text-white mb-3">
+                    {movie.title}
+                </h1>
+
+                <div className="space-y-1.5 text-sm text-gray-300 mb-4">
+                    <p>
+                    <span className="text-gray-400">Thể loại: </span>
+                    {movie.genres?.join(', ') || 'Đang cập nhật'}
+                    </p>
+                    <p>
+                    <span className="text-gray-400">Thời lượng: </span>
+                    {movie.duration} phút
+                    </p>
+                    <p>
+                    <span className="text-gray-400">Ngày khởi chiếu: </span>
+                    {releaseDateStr}
+                    </p>
+                </div>
+
+                <p className="text-sm text-gray-300 leading-relaxed">
+                    {movie.description || 'Chưa có mô tả cho phim này.'}
+                </p>
+                </div>
+
+                {!isComingSoon && (
+                <div className="mt-6">
+                    <button
+                    type="button"
+                    onClick={() => navigate(`/schedules?movieId=${movie._id}`)}
+                    className="px-6 py-3 bg-[#f9734b] hover:bg-[#e55e36] text-white font-bold rounded-xl text-sm transition-colors"
+                    >
+                    Đặt vé ngay
+                    </button>
+                </div>
+                )}
+            </div>
             </div>
 
-            <div className="space-y-5 md:col-span-8">
-                <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded bg-[#ff7347]/20 px-2.5 py-1 text-xs font-bold text-[#ff7347]">
-                    {movie.ageRating || "P"}
-                </span>
-                <span className="text-xs text-slate-400">
-                    Khởi chiếu:{" "}
-                    {movie.releaseDate
-                    ? new Date(movie.releaseDate).toLocaleDateString("vi-VN")
-                    : "Đang cập nhật"}
-                </span>
+            {/* Trailer YouTube */}
+            {embedUrl && (
+            <div className="mt-8 bg-[#182026] rounded-2xl p-6 border border-[#26313a]">
+                <h2 className="text-lg font-bold mb-4 text-white">Trailer chính thức</h2>
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-black">
+                <iframe
+                    src={embedUrl}
+                    title={`Trailer ${movie.title}`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                />
                 </div>
+            </div>
+            )}
 
-                <h1 className="text-3xl font-extrabold sm:text-4xl">{movie.title}</h1>
-
-                <div className="flex flex-wrap gap-2">
-                {movie.genres?.map((g) => (
-                    <span
-                    key={g}
-                    className="rounded-md border border-white/10 bg-[#1a2226] px-3 py-1 text-xs text-slate-200"
-                    >
-                    {g}
-                    </span>
-                ))}
-                <span className="rounded-md border border-white/10 bg-[#1a2226] px-3 py-1 text-xs text-slate-200">
-                    {movie.duration} phút
-                </span>
-                </div>
-
-                <p className="leading-relaxed text-slate-300">{movie.description}</p>
-
-                {/* Suất chiếu của phim */}
-                <div className="pt-4">
-                <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-white">
-                    Suất chiếu hiện có
-                </h2>
+            {/* Suất chiếu hiện có của phim */}
+            {!isComingSoon && (
+            <div className="mt-8 bg-[#182026] rounded-2xl p-6 border border-[#26313a]">
+                <h2 className="text-lg font-bold mb-4 text-white">Suất chiếu hiện có</h2>
                 {showtimes.length === 0 ? (
-                    <p className="text-sm text-slate-400">Hiện chưa có suất chiếu cho phim này.</p>
+                <p className="text-sm text-gray-400">Hiện chưa có suất chiếu cho phim này.</p>
                 ) : (
-                    <div className="flex flex-wrap gap-3">
-                    {showtimes.map((st) => (
+                <div className="flex flex-wrap gap-3">
+                    {showtimes.map((st) => {
+                    const start = new Date(st.startTime);
+                    const timeLabel = start.toLocaleTimeString('vi-VN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    });
+                    const dateLabel = start.toLocaleDateString('vi-VN', {
+                        day: '2-digit',
+                        month: '2-digit',
+                    });
+                    return (
                         <button
                         key={st._id}
                         type="button"
                         onClick={() => navigate(`/booking/${st._id}`)}
-                        className="rounded-lg border border-white/10 bg-[#1a2226] px-4 py-2.5 text-left transition hover:border-[#ff7347] hover:bg-[#ff7347]/15"
+                        className="px-4 py-2.5 rounded-xl bg-[#242f36] hover:bg-[#f9734b] text-white border border-[#33414a] transition-colors text-left"
                         >
-                        <div className="text-sm font-bold text-white">
-                            {new Date(st.startTime).toLocaleTimeString("vi-VN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            })}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                            {new Date(st.startTime).toLocaleDateString("vi-VN")} •{" "}
-                            {st.roomId?.name || "Phòng chiếu"}
+                        <div className="font-bold text-sm">{timeLabel}</div>
+                        <div className="text-xs text-gray-300">
+                            {dateLabel} • {st.roomId?.name || 'Phòng chiếu'}
                         </div>
                         </button>
-                    ))}
-                    </div>
+                    );
+                    })}
+                </div>
                 )}
-                </div>
             </div>
-            </section>
-
-            {/* Trailer YouTube nhúng */}
-            {embedUrl && (
-            <section className="space-y-3">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                Official Trailer
-                </h2>
-                <div className="aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
-                <iframe
-                    src={embedUrl}
-                    title={`Trailer ${movie.title}`}
-                    allowFullScreen
-                    className="h-full w-full"
-                />
-                </div>
-            </section>
             )}
         </div>
-        </main>
+        </div>
     );
 };
 
