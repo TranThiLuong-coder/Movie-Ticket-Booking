@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Home from "./components/Home";
 import Schedules from "./components/Schedules";
 import MovieDetail from "./components/MovieDetail";
@@ -16,9 +16,14 @@ import RoomManager from "./pages/admin/RoomManager";
 import Navbar from "./components/common/Navbar";
 
 function App() {
+  const { pathname } = useLocation();
+  const hideNavbar =
+    pathname.startsWith("/admin") ||
+    pathname === "/login" ||
+    pathname === "/register";
   return (
     <>
-      <Navbar />
+      {!hideNavbar && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/schedules" element={<Schedules />} />
