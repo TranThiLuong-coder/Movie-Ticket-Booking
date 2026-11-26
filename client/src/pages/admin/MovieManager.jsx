@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../api/axios";
+import api from "../../services/axiosClient";
 
 const GENRES = [
   "Hành động", "Phiêu lưu", "Tình cảm", "Hoạt hình", "Kinh dị",

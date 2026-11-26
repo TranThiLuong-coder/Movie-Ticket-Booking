@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api/axios";
-import { useAuth } from "../context/AuthContext";
-import UserHeader from "../components/UserHeader";
+import api from "../../services/axiosClient";
+import { useAuth } from "../../context/AuthContext";
+import UserHeader from "../../components/common/UserHeader";
 import "./Profile.css";
 
 // Thử lần lượt các endpoint lấy vé của người dùng (do TV phụ trách đặt vé làm)

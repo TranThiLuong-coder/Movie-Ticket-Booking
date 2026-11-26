@@ -1,8 +1,8 @@
 import "./Auth.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import AuthLayout, { PasswordField } from "../components/AuthLayout";
+import { useAuth } from "../../context/AuthContext";
+import AuthLayout, { PasswordField } from "../../components/common/AuthLayout";
 
 export default function Login() {
   const { login } = useAuth();

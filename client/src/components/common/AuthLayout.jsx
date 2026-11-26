@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import "../pages/Auth.css";
+import "../../pages/auth/Auth.css";
 
 // Khung chung cho trang Đăng nhập / Đăng ký (header + tiêu đề + thẻ + footer)
 export default function AuthLayout({ children }) {

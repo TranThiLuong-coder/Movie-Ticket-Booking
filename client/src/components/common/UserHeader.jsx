@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 import AccountMenu from "./AccountMenu";
-import "../pages/Profile.css";
+import "../../pages/auth/Profile.css";
 
 // Header dùng cho các trang của người dùng (Trang Chủ / Lịch Chiếu / Tài khoản)
 export default function UserHeader() {
