@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-// Đổi lại thành '../api/axios' nếu nhóm bạn đặt cấu hình axios ở src/api/axios.js
 import axiosClient from '../services/axiosClient';
 
 const getYoutubeEmbedUrl = (url) => {

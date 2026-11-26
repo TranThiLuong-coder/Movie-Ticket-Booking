@@ -1,41 +1,79 @@
-import { Link, NavLink } from "react-router-dom";
-
-const navItemClass = ({ isActive }) =>
-  `rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
-    isActive
-      ? "bg-[#ff7347] font-semibold text-white shadow-sm shadow-[#ff7347]/30"
-      : "bg-[#1a2226] text-slate-300 hover:bg-white/10 hover:text-white"
-  }`;
+import React from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 const Navbar = () => {
+  const { user, logout } = useAuth() || {};
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    if (logout) logout();
+    navigate("/login");
+  };
+
+  const navLinkClass = ({ isActive }) =>
+    `text-sm font-semibold transition-colors ${
+      isActive ? "text-[#f9734b]" : "text-gray-200 hover:text-[#f9734b]"
+    }`;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0f1417]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-6">
-        {/* Brand + Slogan */}
-        <Link to="/" className="flex items-baseline gap-2.5">
-          <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
-            BHC.CINE
-          </span>
-          <span className="hidden text-xs text-slate-400 sm:inline">
-            A better place for the big screen.
-          </span>
+    <header className="sticky top-0 z-40 bg-[#12181d]/95 backdrop-blur border-b border-[#26313a] text-white">
+      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <Link to="/" className="text-lg font-extrabold tracking-wide text-[#f9734b] shrink-0">
+          BHC.CINE
         </Link>
 
-        {/* Điều hướng chính */}
-        <nav aria-label="Điều hướng chính" className="flex items-center gap-2 sm:gap-2.5">
-            <NavLink to="/" end className={navItemClass}>
-                Trang Chủ
+        <nav className="flex items-center gap-6">
+          <NavLink to="/" end className={navLinkClass}>
+            Trang chủ
+          </NavLink>
+          <NavLink to="/schedules" className={navLinkClass}>
+            Lịch chiếu
+          </NavLink>
+          {user && /admin/i.test(user.role || "") && (
+            <NavLink to="/admin" className={navLinkClass}>
+              Quản trị
             </NavLink>
-            <NavLink to="/schedules" className={navItemClass}>
-                Lịch Chiếu
-            </NavLink>
-            <NavLink to="/account" className={navItemClass}>
-                Tài khoản
-            </NavLink>
-            </nav>
+          )}
+        </nav>
+
+        <div className="flex items-center gap-3 shrink-0">
+          {user ? (
+            <>
+              <Link
+                to="/profile"
+                className="text-sm font-medium text-gray-200 hover:text-[#f9734b] transition-colors"
+              >
+                {user.name || user.username || "Tài khoản"}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="px-3 py-1.5 rounded-lg bg-[#242f36] hover:bg-[#31404a] text-xs font-semibold text-gray-200 transition-colors"
+              >
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-200 hover:text-[#f9734b] transition-colors"
+              >
+                Đăng nhập
+              </Link>
+              <Link
+                to="/register"
+                className="px-3.5 py-1.5 rounded-lg bg-[#f9734b] hover:bg-[#e55e36] text-xs font-bold text-white transition-colors"
+              >
+                Đăng ký
+              </Link>
+            </>
+          )}
         </div>
-        </header>
-    );
+      </div>
+    </header>
+  );
 };
 
 export default Navbar;
