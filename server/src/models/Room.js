@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const seatTemplateSchema = new mongoose.Schema(
   {
@@ -17,7 +17,7 @@ const roomSchema = new mongoose.Schema(
     seatsPerRow: { type: Number, required: true, default: 8 },
     vipRows: [{ type: String, trim: true }],
     status: { type: String, enum: ["ACTIVE", "MAINTENANCE"], default: "ACTIVE" },
-    seats: [seatTemplateSchema],
+    seats: [seatTemplateSchema]
   },
   { timestamps: true }
 );
