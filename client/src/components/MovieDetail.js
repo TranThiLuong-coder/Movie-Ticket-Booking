@@ -29,20 +29,22 @@ const MovieDetail = () => {
             setError('');
 
             const movieRes = await axiosClient.get(`/movies/${id}`);
-            // Tương thích cả 2 kiểu response: trả trực tiếp object hoặc bọc trong .data
-            const movieData = movieRes?.data?.data || movieRes?.data || movieRes;
+            const payload = movieRes?.data;
+            const movieData = payload?.movie || payload?.data?.movie || payload?.data || payload;
 
             if (!movieData || !movieData._id) {
             throw new Error('Không tìm thấy thông tin phim');
             }
 
-            let showtimeData = [];
-            try {
-            const stRes = await axiosClient.get(`/showtimes?movieId=${id}`);
-            const rawSt = stRes?.data?.data || stRes?.data || stRes;
-            showtimeData = Array.isArray(rawSt) ? rawSt : [];
-            } catch {
-            showtimeData = [];
+            let showtimeData = Array.isArray(payload?.showtimes) ? payload.showtimes : [];
+            if (showtimeData.length === 0) {
+                try {
+                    const stRes = await axiosClient.get(`/showtimes?movieId=${id}`);
+                    const rawSt = stRes?.data?.showtimes || stRes?.data?.data || stRes?.data || stRes;
+                    showtimeData = Array.isArray(rawSt) ? rawSt : [];
+                } catch {
+                    showtimeData = [];
+                }
             }
 
             if (isMounted) {

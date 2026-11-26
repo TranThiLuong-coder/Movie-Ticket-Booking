@@ -7,7 +7,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import AdminRoute from "./components/AdminRouter";
-import ProtectedRoute from "./components/ProtectedRouter";
+import ProtectedRoute from "./components/common/ProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 import RevenueStats from "./pages/admin/RevenueStats";
 import MovieManager from "./pages/admin/MovieManager";

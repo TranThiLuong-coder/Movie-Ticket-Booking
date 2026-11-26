@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Movie = require('../models/Movie');
 const Showtime = require('../models/Showtime');
+require('../models/Room');
 
 const getMovies = async (req, res) => {
     try {

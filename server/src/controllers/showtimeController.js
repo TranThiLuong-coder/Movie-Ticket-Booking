@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
+const Movie = require('../models/Movie');
 const Showtime = require('../models/Showtime');
+require('../models/Room');
 
 const getShowtimes = async (req, res) => {
     try {
@@ -11,9 +13,11 @@ const getShowtimes = async (req, res) => {
         }
 
         if (date) {
-            const startOfDay = new Date(`${date}T00:00:00.000`);
-            const endOfDay = new Date(`${date}T23:59:59.999`);
-            filter.startTime = { $gte: startOfDay, $lte: endOfDay };
+            const startOfDay = new Date(`${date}T00:00:00.000+07:00`);
+            const endOfDay = new Date(`${date}T23:59:59.999+07:00`);
+            if (!Number.isNaN(startOfDay.getTime()) && !Number.isNaN(endOfDay.getTime())) {
+                filter.startTime = { $gte: startOfDay, $lte: endOfDay };
+            }
         }
 
         const showtimes = await Showtime.find(filter)
