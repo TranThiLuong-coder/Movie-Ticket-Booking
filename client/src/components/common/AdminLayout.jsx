@@ -1,7 +1,7 @@
 import { NavLink, Link, Outlet, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 import AccountMenu from "./AccountMenu";
-import "../pages/admin/Admin.css";
+import "../../pages/admin/Admin.css";
 
 const NAV = [
   { to: "/admin", label: "Doanh thu", end: true },

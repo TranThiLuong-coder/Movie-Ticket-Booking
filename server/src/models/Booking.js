@@ -1,51 +1,64 @@
 const mongoose = require('mongoose');
 
-//Cấu trúc vé trong DB:
+// cấu trúc vé trong db
 const bookingSchema = new mongoose.Schema(
   {
-    // Mã vé hiển thị cho khách
+    // mã vé hiển thị cho khách
     bookingCode: {
       type: String,
       required: true,
       unique: true,
     },
 
-    // Người mua vé 
+    // người mua vé
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: false, // Khách chưa login vẫn test đc
+      required: false, // khách chưa login vẫn test được
     },
 
-    // Suất chiếu 
+    // suất chiếu
     showtime: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Showtime',
       required: true,
     },
 
-    // Danh sách các ghế khách đã chọn 
+    // danh sách ghế khách đã chọn
     seats: [
       {
-        seatCode: { type: String, required: true }, 
-        type: { type: String, default: 'STANDARD' }, // 'STANDARD', 'VIP', 'DOUBLE'
-        price: { type: Number, required: true },   
+        seatCode: { type: String, required: true },
+        type: { type: String, default: 'STANDARD' }, // STANDARD | VIP | DOUBLE
+        price: { type: Number, required: true },
       },
     ],
 
-    // Tổng số tiền phải trả
+    // tổng tiền phải trả (đã trừ giảm giá)
     totalAmount: {
       type: Number,
       required: true,
     },
 
-    // Hình thức trả tiền: MOMO, VNPAY, ATM
+    // mã voucher khách nhập (nếu có)
+    voucherCode: {
+      type: String,
+      default: null,
+    },
+
+    // số tiền được giảm (nếu có voucher)
+    discountAmount: {
+      type: Number,
+      default: 0,
+    },
+
+    // hình thức thanh toán
     paymentMethod: {
       type: String,
+      enum: ['MOMO', 'VNPAY', 'ATM'],
       default: 'MOMO',
     },
 
-    // Trạng thái vé: 'CONFIRMED' (thành công) or 'CANCELLED' (đã hủy)
+    // trạng thái vé
     status: {
       type: String,
       enum: ['CONFIRMED', 'CANCELLED'],
@@ -53,7 +66,7 @@ const bookingSchema = new mongoose.Schema(
     },
   },
   {
-    timestamps: true, // Tự động lưu ngày giờ tạo vé (createdAt)
+    timestamps: true, // tự động lưu createdAt, updatedAt
   }
 );
 

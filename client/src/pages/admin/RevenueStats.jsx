@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../api/axios";
+import api from "../../services/axiosClient";
 
 // Dữ liệu minh họa theo Figma, chỉ hiện khi chưa có booking thật
 const DEMO_MOVIES = [
