@@ -1,9 +1,11 @@
 import React from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 const Navbar = () => {
   const { user, logout } = useAuth() || {};
+  const { isDark, toggleTheme } = useTheme() || { isDark: true };
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -38,6 +40,14 @@ const Navbar = () => {
         </nav>
 
         <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? "Chuyển giao diện sáng" : "Chuyển giao diện tối"}
+            className="px-2.5 py-1.5 rounded-lg bg-[#242f36] hover:bg-[#31404a] text-xs font-semibold text-gray-200 transition-colors"
+          >
+            {isDark ? "☀️" : "🌙"}
+          </button>
           {user ? (
             <>
               <Link
