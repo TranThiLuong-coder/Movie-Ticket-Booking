@@ -16,6 +16,7 @@ const Checkout = () => {
   const { user, loading: authLoading } = useAuth() || {};
   const { isDark } = useTheme() || { isDark: true };
   const alertedRef = useRef(false);
+  const bookingDoneRef = useRef(false);
 
   const selectedSeats = useSelector((state) => state.seat?.selectedSeats || []);
   const { formattedTime, timeLeft } = useCountdown(300);
@@ -45,7 +46,7 @@ const Checkout = () => {
       navigate('/login', { replace: true });
       return;
     }
-    if (user && selectedSeats.length === 0) {
+    if (user && selectedSeats.length === 0 && !bookingDoneRef.current) {
       navigate(`/booking/${showtimeId}`, { replace: true });
     }
   }, [authLoading, user, selectedSeats.length, navigate, showtimeId]);
@@ -163,7 +164,8 @@ const Checkout = () => {
       const res = await axiosClient.post('/bookings', payload);
       const created = res.data.data;
 
-      dispatch(clearSeats());
+      // đánh dấu đã đặt xong để useEffect không redirect ngược về trang chọn ghế
+      bookingDoneRef.current = true;
       navigate(`/booking/confirmation?id=${created._id}`, {
         state: { booking: created, showtimeInfo },
         replace: true,
@@ -212,13 +214,13 @@ const Checkout = () => {
         {/* stepper 01 -> 02 -> 03 */}
         <div className="flex items-center gap-3 sm:gap-4 text-xs flex-wrap">
           <div className="flex items-center gap-2 text-slate-500">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1a2226] text-[11px] font-bold">
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${isDark ? 'bg-[#1a2226]' : 'bg-gray-200 text-gray-600'}`}>
               01
             </span>
             <span>Show time</span>
           </div>
           <div className="flex items-center gap-2 text-slate-500">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1a2226] text-[11px] font-bold">
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${isDark ? 'bg-[#1a2226]' : 'bg-gray-200 text-gray-600'}`}>
               02
             </span>
             <span>Your seats</span>
@@ -313,7 +315,11 @@ const Checkout = () => {
                 <button
                   type="button"
                   onClick={handleApplyVoucher}
-                  className="bg-gray-800 hover:bg-gray-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shrink-0"
+                  className={`font-semibold px-5 py-2.5 rounded-xl text-sm transition shrink-0 ${
+                    isDark
+                      ? 'bg-gray-800 hover:bg-gray-700 text-white'
+                      : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
+                  }`}
                 >
                   Áp dụng
                 </button>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useTheme } from '../../context/ThemeContext';
 
 const PAYMENT_OPTIONS = [
   { id: 'MOMO', name: 'Ví MoMo', desc: 'Quét mã QR MoMo để xác nhận nhanh' },
@@ -9,6 +10,7 @@ const PAYMENT_OPTIONS = [
 
 // component chọn phương thức thanh toán và hiển thị mã QR giả lập
 const Payment = ({ paymentMethod, onChangeMethod, amount, showtimeId }) => {
+  const { isDark } = useTheme() || { isDark: true };
   const qrValue = `BHC-PAY|${showtimeId}|${paymentMethod}|${amount}`;
 
   return (
@@ -28,7 +30,9 @@ const Payment = ({ paymentMethod, onChangeMethod, amount, showtimeId }) => {
               className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
                 active
                   ? 'border-[#ff7347] bg-[#ff7347]/10'
-                  : 'border-gray-800 bg-gray-950/60 hover:border-gray-700'
+                  : isDark
+                  ? 'border-gray-800 bg-gray-950/60 hover:border-gray-700'
+                  : 'border-gray-200 bg-gray-50 hover:border-gray-300'
               }`}
             >
               <input

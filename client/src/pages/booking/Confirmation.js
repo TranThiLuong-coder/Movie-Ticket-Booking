@@ -67,30 +67,42 @@ const Confirmation = () => {
     total: booking.totalAmount,
   });
 
+  const isCancelled = booking.status === 'CANCELLED';
+
   return (
     <main className={`min-h-screen py-10 px-4 flex items-center justify-center transition-colors ${isDark ? 'bg-gray-950 text-white' : 'bg-gray-100 text-gray-900'}`}>
       <section className="w-full max-w-lg bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
-        {/* tiêu đề thành công */}
+        {/* tiêu đề trạng thái vé */}
         <div className="text-center mb-6">
-          <span className="inline-block bg-green-500/15 text-green-400 border border-green-500/30 text-xs font-bold px-3 py-1 rounded-full mb-3">
-            ĐÃ XÁC NHẬN
+          <span
+            className={`inline-block text-xs font-bold px-3 py-1 rounded-full mb-3 border ${
+              isCancelled
+                ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                : 'bg-green-500/15 text-green-400 border-green-500/30'
+            }`}
+          >
+            {isCancelled ? 'ĐÃ HỦY VÉ' : 'ĐÃ XÁC NHẬN'}
           </span>
           <h1 className="text-2xl font-black text-white tracking-tight">
-            ĐẶT VÉ THÀNH CÔNG
+            {isCancelled ? 'VÉ ĐÃ BỊ HỦY' : 'ĐẶT VÉ THÀNH CÔNG'}
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Vui lòng đưa mã QR này cho nhân viên soát vé tại rạp
+            {isCancelled
+              ? 'Vé này đã được hủy và mã QR không còn hiệu lực.'
+              : 'Vui lòng đưa mã QR này cho nhân viên soát vé tại rạp'}
           </p>
         </div>
 
-        {/* mã QR vé */}
-        <div className="bg-white rounded-2xl p-5 flex flex-col items-center text-gray-900 mb-6">
-          <QRCodeSVG value={qrPayload} size={160} />
-          <p className="mt-3 text-xs text-gray-500 uppercase tracking-widest">Mã đặt vé</p>
-          <p className="text-xl font-black text-[#ff7347] tracking-wider">
-            {booking.bookingCode}
-          </p>
-        </div>
+        {/* mã QR vé (chỉ hiện khi vé còn hiệu lực) */}
+        {!isCancelled && (
+          <div className="bg-white rounded-2xl p-5 flex flex-col items-center text-gray-900 mb-6">
+            <QRCodeSVG value={qrPayload} size={160} />
+            <p className="mt-3 text-xs text-gray-500 uppercase tracking-widest">Mã đặt vé</p>
+            <p className="text-xl font-black text-[#ff7347] tracking-wider">
+              {booking.bookingCode}
+            </p>
+          </div>
+        )}
 
         {/* chi tiết vé */}
         <div className="space-y-3 text-sm border-t border-gray-800 pt-5 mb-6">
@@ -152,7 +164,11 @@ const Confirmation = () => {
           <button
             type="button"
             onClick={() => navigate('/profile')}
-            className="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-semibold py-3 rounded-xl text-sm transition"
+            className={`flex-1 font-semibold py-3 rounded-xl text-sm transition ${
+              isDark
+                ? 'bg-gray-800 hover:bg-gray-700 text-white'
+                : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
+            }`}
           >
             Xem vé của tôi
           </button>
