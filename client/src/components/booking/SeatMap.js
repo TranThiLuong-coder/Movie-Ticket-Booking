@@ -68,51 +68,62 @@ const SeatMap = ({ seats = [], prices = {} }) => {
       </div>
 
       {/* số cột */}
-      <div className="flex justify-center mb-1.5">
-        <div className="w-6"></div>
-        <div className="flex gap-1 sm:gap-1.5 md:gap-2">
-          {Array.from({ length: colCount }, (_, i) => (
-            <React.Fragment key={i}>
-              {i === halfCol && <div className="w-3 sm:w-5 md:w-6"></div>}
-              <div className="w-7 sm:w-9 md:w-10 text-center text-[10px] sm:text-xs text-gray-500">{i + 1}</div>
-            </React.Fragment>
+      <div className="flex items-center mb-1.5">
+        <div className="w-6 shrink-0"></div>
+        <div className="flex-1 flex gap-1 sm:gap-1.5 md:gap-2 justify-end">
+          {Array.from({ length: halfCol }, (_, i) => (
+            <div key={i} className="w-7 sm:w-9 md:w-10 text-center text-[10px] sm:text-xs text-gray-500">
+              {i + 1}
+            </div>
           ))}
         </div>
-        <div className="w-6"></div>
+        <div className="w-3 sm:w-5 md:w-6 shrink-0"></div>
+        <div className="flex-1 flex gap-1 sm:gap-1.5 md:gap-2 justify-start">
+          {Array.from({ length: colCount - halfCol }, (_, i) => (
+            <div key={i + halfCol} className="w-7 sm:w-9 md:w-10 text-center text-[10px] sm:text-xs text-gray-500">
+              {i + halfCol + 1}
+            </div>
+          ))}
+        </div>
+        <div className="w-6 shrink-0"></div>
       </div>
 
       {/* lưới ghế */}
       {rowKeys.map((rowKey) => {
         const rowSeats = rows[rowKey];
         const isDoubleRow = rowSeats[0]?.type === 'DOUBLE';
+        const splitIdx = isDoubleRow ? Math.floor(halfCol / 2) : halfCol;
+        const leftSeats = rowSeats.slice(0, splitIdx);
+        const rightSeats = rowSeats.slice(splitIdx);
+
+        const renderSeatBtn = (seat) => (
+          <button
+            key={seat._id}
+            onClick={() => handleClick(seat)}
+            disabled={seat.isBooked}
+            className={`${isDoubleRow ? 'w-[60px] sm:w-[78px] md:w-[88px]' : 'w-7 sm:w-9 md:w-10'} h-7 sm:h-8 md:h-9 ${getSeatClass(seat)}`}
+            title={`${seat.code} - ${seat.type} - ${(seat.price || 0).toLocaleString()}đ`}
+          >
+            {isSelected(seat) ? seat.code : isDoubleRow ? '— —' : ''}
+          </button>
+        );
 
         return (
-          <div key={rowKey} className="flex items-center gap-1 sm:gap-1.5 md:gap-2 mb-1.5 sm:mb-2 justify-center">
-            {/* nhãn hàng trái */}
-            <span className="w-6 text-center text-[11px] sm:text-xs font-medium text-gray-500">{rowKey}</span>
+          <div key={rowKey} className="flex items-center mb-1.5 sm:mb-2">
+            <span className="w-6 shrink-0 text-center text-[11px] sm:text-xs font-medium text-gray-500">{rowKey}</span>
 
-            {/* ghế trong hàng */}
-            <div className="flex gap-1 sm:gap-1.5 md:gap-2">
-              {rowSeats.map((seat, idx) => (
-                <React.Fragment key={seat._id}>
-                  {/* khoảng lối đi giữa */}
-                  {!isDoubleRow && idx === halfCol && <div className="w-3 sm:w-5 md:w-6"></div>}
-                  {isDoubleRow && idx === Math.ceil(rowSeats.length / 2) && <div className="w-3 sm:w-5 md:w-6"></div>}
-
-                  <button
-                    onClick={() => handleClick(seat)}
-                    disabled={seat.isBooked}
-                    className={`${isDoubleRow ? 'w-[60px] sm:w-[78px] md:w-[88px]' : 'w-7 sm:w-9 md:w-10'} h-7 sm:h-8 md:h-9 ${getSeatClass(seat)}`}
-                    title={`${seat.code} - ${seat.type} - ${(seat.price || 0).toLocaleString()}đ`}
-                  >
-                    {isSelected(seat) ? seat.code : isDoubleRow ? '— —' : ''}
-                  </button>
-                </React.Fragment>
-              ))}
+            <div className="flex-1 flex gap-1 sm:gap-1.5 md:gap-2 justify-end">
+              {leftSeats.map(renderSeatBtn)}
             </div>
 
-            {/* nhãn hàng phải */}
-            <span className="w-6 text-center text-[11px] sm:text-xs font-medium text-gray-500">{rowKey}</span>
+            {/* lối đi giữa luôn thẳng hàng từ trên xuống dưới */}
+            <div className="w-3 sm:w-5 md:w-6 shrink-0"></div>
+
+            <div className="flex-1 flex gap-1 sm:gap-1.5 md:gap-2 justify-start">
+              {rightSeats.map(renderSeatBtn)}
+            </div>
+
+            <span className="w-6 shrink-0 text-center text-[11px] sm:text-xs font-medium text-gray-500">{rowKey}</span>
           </div>
         );
       })}
