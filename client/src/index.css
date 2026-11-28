@@ -1,3 +1,145 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* hỗ trợ giao diện sáng toàn trang khi bật light mode từ ThemeContext */
+html[data-theme="light"] body {
+  background-color: #f4f6f8;
+  color: #1e293b;
+}
+
+/* nền chính của các trang */
+html[data-theme="light"] :is(
+  .bg-\[\#0e1316\],
+  .bg-\[\#0f1417\],
+  .bg-\[\#0b0f12\],
+  .bg-\[\#101417\],
+  .bg-gray-950,
+  .bg-slate-950
+) {
+  background-color: #f4f6f8 !important;
+  color: #1e293b !important;
+}
+
+/* nền các card, navbar, nút phụ */
+html[data-theme="light"] :is(
+  .bg-\[\#12181d\],
+  .bg-\[\#12181d\]\/95,
+  .bg-\[\#151c20\],
+  .bg-\[\#1a2226\],
+  .bg-\[\#1c2429\],
+  .bg-\[\#1f282d\],
+  .bg-\[\#232b30\],
+  .bg-\[\#242f36\],
+  .bg-gray-900,
+  .bg-slate-900
+) {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* dải tiêu đề và badge mờ */
+html[data-theme="light"] :is(.bg-\[\#2a2f32\], .bg-white\/10, .bg-white\/15) {
+  background-color: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+/* chữ sáng chuyển thành chữ tối để dễ đọc trên nền trắng */
+html[data-theme="light"] :is(
+  .text-white,
+  .text-slate-100,
+  .text-slate-200,
+  .text-slate-300,
+  .text-gray-200,
+  .text-gray-300
+) {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] :is(.text-gray-400, .text-slate-400, .text-slate-500) {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] :is(.border-gray-800, .border-\[\#26313a\], .border-white\/10, .border-white\/15) {
+  border-color: #cbd5e1 !important;
+}
+
+/* giữ nguyên chữ trắng trên các nút cam / đỏ / xanh nổi bật */
+html[data-theme="light"] :is(
+  .bg-\[\#ff7347\],
+  .bg-\[\#f9734b\],
+  .bg-orange-500,
+  .bg-orange-600,
+  .bg-red-500,
+  .bg-red-600,
+  .bg-green-600,
+  .bg-emerald-600
+),
+html[data-theme="light"] :is(
+  .bg-\[\#ff7347\],
+  .bg-\[\#f9734b\],
+  .bg-orange-500,
+  .bg-orange-600,
+  .bg-red-500,
+  .bg-red-600,
+  .bg-green-600,
+  .bg-emerald-600
+) * {
+  color: #ffffff !important;
+}
+
+/* nút bị disabled giữ chữ xám dễ đọc */
+html[data-theme="light"] button:disabled {
+  color: #9ca3af !important;
+}
+
+/* giao diện sáng cho các trang Auth (Login, Register, Profile) dùng Auth.css */
+html[data-theme="light"] .auth-page {
+  --bhc-bg: #f4f6f8;
+  --bhc-card: #ffffff;
+  --bhc-input: #f8fafc;
+  --bhc-border: #cbd5e1;
+  --bhc-muted: #64748b;
+  color: #1e293b;
+}
+
+html[data-theme="light"] .auth-page :is(h1, h2, h3, label, .auth-brand) {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .auth-page input {
+  color: #1e293b;
+}
+
+/* ẩn header phụ trong AuthLayout để không bị trùng với Navbar chung */
+.auth-page .auth-header {
+  display: none;
+}
+
+/* giao diện sáng cho các trang Admin dùng Admin.css */
+html[data-theme="light"] .ad-page {
+  --ad-bg: #f4f6f8;
+  --ad-card: #ffffff;
+  --ad-input: #f8fafc;
+  --ad-line: #e2e8f0;
+  --ad-muted: #64748b;
+  --ad-lime: #16a34a;
+  color: #1e293b;
+}
+
+html[data-theme="light"] .ad-page .ad-nav-link {
+  color: #334155;
+}
+
+html[data-theme="light"] .ad-page .ad-nav-link.is-active {
+  color: #16a34a;
+}
+
+html[data-theme="light"] .ad-page :is(h1, h2, h3, th, td, label, .ad-brand, .ad-title) {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .ad-page :is(input, select, textarea) {
+  color: #1e293b;
+}
