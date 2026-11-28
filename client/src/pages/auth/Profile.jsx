@@ -70,6 +70,22 @@ export default function Profile() {
     }
   };
 
+  const handleCancelTicket = async (bookingId) => {
+    if (!window.confirm("Bạn chắc chắn muốn hủy vé này?")) return;
+    flash("", "");
+    try {
+      await api.put(`/bookings/${bookingId}/cancel`);
+      setTickets((prev) =>
+        Array.isArray(prev)
+          ? prev.map((item) => (item._id === bookingId ? { ...item, status: "CANCELLED" } : item))
+          : prev
+      );
+      flash("ok", "Đã hủy vé thành công");
+    } catch (err) {
+      flash("error", err.response?.data?.message || "Không thể hủy vé");
+    }
+  };
+
   if (!user) return null;
   const displayName = user.name || user.username;
   const isAdmin = /admin/i.test(user.role || "");
@@ -169,10 +185,32 @@ export default function Profile() {
                     </p>
                   )}
                   {seats && <p>Ghế: {seats}</p>}
-                  {b.status && <span className="pf-badge">{b.status}</span>}
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "6px", flexWrap: "wrap" }}>
+                    {b.status && <span className="pf-badge">{b.status}</span>}
+                    {b.bookingCode && <span style={{ fontSize: "12px", fontWeight: 700, color: "#ff7347" }}>#{b.bookingCode}</span>}
+                  </div>
                 </div>
-                <div className="pf-ticket-side">
+                <div className="pf-ticket-side" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "8px" }}>
                   {total != null && <strong>{money(total)}</strong>}
+                  {b.status === "CONFIRMED" && (
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <Link
+                        to={`/booking/confirmation?id=${b._id || b.id}`}
+                        className="pf-btn"
+                        style={{ padding: "6px 12px", fontSize: "12px", textDecoration: "none" }}
+                      >
+                        Xem mã QR
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleCancelTicket(b._id || b.id)}
+                        className="pf-btn-outline"
+                        style={{ padding: "6px 12px", fontSize: "12px", color: "#ef4444", borderColor: "rgba(239,68,68,0.4)" }}
+                      >
+                        Hủy vé
+                      </button>
+                    </div>
+                  )}
                 </div>
               </article>
             );
