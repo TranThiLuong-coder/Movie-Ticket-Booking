@@ -162,3 +162,85 @@ exports.getBookingById = async (req, res, next) => {
     next(error);
   }
 };
+
+// GET /api/bookings/my - lấy danh sách vé của người dùng đang đăng nhập
+exports.getMyBookings = async (req, res, next) => {
+  try {
+    const userId = req.user ? (req.user.id || req.user._id) : null;
+    const bookings = await Booking.find({ user: userId })
+      .sort({ createdAt: -1 })
+      .populate({
+        path: 'showtime',
+        populate: [
+          { path: 'movieId', select: 'title poster duration' },
+          { path: 'roomId', select: 'name' }
+        ]
+      });
+
+    // bổ sung movieTitle để Profile.jsx đọc được ngay
+    const data = bookings.map((b) => {
+      const obj = b.toObject();
+      obj.movieTitle = obj.showtime?.movieId?.title || 'Vé xem phim';
+      return obj;
+    });
+
+    res.status(200).json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// PUT /api/bookings/:id/cancel - hủy vé trước giờ chiếu ít nhất 2 tiếng
+exports.cancelBooking = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user ? String(req.user.id || req.user._id) : null;
+
+    const booking = await Booking.findById(id).populate('showtime');
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy vé này!'
+      });
+    }
+
+    if (booking.user && userId && String(booking.user) !== userId && req.user.role !== 'ADMIN') {
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn không có quyền hủy vé này!'
+      });
+    }
+
+    if (booking.status === 'CANCELLED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Vé này đã được hủy trước đó!'
+      });
+    }
+
+    const startTime = booking.showtime?.startTime ? new Date(booking.showtime.startTime) : null;
+    if (startTime) {
+      const diffHours = (startTime.getTime() - Date.now()) / (1000 * 60 * 60);
+      if (diffHours < 2) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chỉ được hủy vé trước giờ chiếu ít nhất 2 tiếng!'
+        });
+      }
+    }
+
+    booking.status = 'CANCELLED';
+    await booking.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Hủy vé thành công!',
+      data: booking
+    });
+  } catch (error) {
+    next(error);
+  }
+};
