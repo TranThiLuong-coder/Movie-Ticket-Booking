@@ -7,8 +7,8 @@ exports.getSeatsByShowtime = async (req, res, next) => {
   try {
     const { showtimeId } = req.params;
 
-    // 1. Tìm suất chiếu trong Database, lấy luôn thông tin Phòng chiếu (room) và Phim (movie)
-    const showtime = await Showtime.findById(showtimeId).populate('room').populate('movie');
+    // 1. Tìm suất chiếu trong Database, lấy luôn thông tin Phòng chiếu (roomId) và Phim (movieId)
+    const showtime = await Showtime.findById(showtimeId).populate('roomId').populate('movieId');
     
     if (!showtime) {
       return res.status(404).json({ 
@@ -17,7 +17,7 @@ exports.getSeatsByShowtime = async (req, res, next) => {
       });
     }
 
-    const room = showtime.room;
+    const room = showtime.roomId;
 
     // 2. Vào bảng Booking tìm xem suất chiếu này ĐÃ CÓ AI MUA VÉ CHƯA
     const confirmedBookings = await Booking.find({
@@ -34,16 +34,17 @@ exports.getSeatsByShowtime = async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: {
-        movieTitle: showtime.movie ? showtime.movie.title : 'Phim',
+        movieTitle: showtime.movieId ? showtime.movieId.title : 'Phim',
         roomName: room ? room.name : 'Phòng chiếu',
+        startTime: showtime.startTime,
         rowsCount: room ? room.rowsCount : 8,       // Mặc định 8 hàng: A -> H
         seatsPerRow: room ? room.seatsPerRow : 12,   // Mặc định 12 ghế mỗi hàng: 1 -> 12
         vipRows: (room && room.vipRows) ? room.vipRows : ['D', 'E'], // Hàng D, E là ghế VIP
         bookedSeats: bookedSeats, // Danh sách ghế ĐÃ BÁN (để React tô màu xám khóa lại)
         prices: {
-          STANDARD: 65000, // Giá ghế thường: 65.000đ
-          VIP: 90000,      // Giá ghế VIP: 90.000đ
-          DOUBLE: 150000   // Giá ghế đôi: 150.000đ
+          STANDARD: showtime.prices?.STANDARD || 65000,
+          VIP: showtime.prices?.VIP || 90000,
+          DOUBLE: showtime.prices?.DOUBLE || 150000
         }
       }
     });

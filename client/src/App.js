@@ -14,6 +14,9 @@ import MovieManager from "./pages/admin/MovieManager";
 import ShowtimeManager from "./pages/admin/ShowtimeManager";
 import RoomManager from "./pages/admin/RoomManager";
 import Navbar from "./components/common/Navbar";
+import SeatSelection from './pages/booking/SeatSelection';
+import Checkout from './pages/booking/Checkout';
+import Confirmation from './pages/booking/Confirmation';
 
 function App() {
   const { pathname } = useLocation();
@@ -54,6 +57,11 @@ function App() {
           <Route path="showtimes" element={<ShowtimeManager />} />
           <Route path="rooms" element={<RoomManager />} />
         </Route>
+
+        <Route path="/booking/confirmation" element={<Confirmation />} />
+        <Route path="/booking/:showtimeId/checkout" element={<Checkout />} />
+        <Route path="/booking/:showtimeId/seats" element={<SeatSelection />} />
+        <Route path="/booking/:showtimeId" element={<SeatSelection />} />
       </Routes>
     </>
   );

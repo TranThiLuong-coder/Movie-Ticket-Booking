@@ -2,81 +2,133 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { toggleSeat } from '../../store/slices/seatSlice';
 
-const SeatMap = ({ seats = [] }) => {
+const SeatMap = ({ seats = [], prices = {} }) => {
   const dispatch = useDispatch();
-  // lấy danh sách ghế đang chọn từ redux
-  const selectedSeats = useSelector((state) => state.seat.selectedSeats);
+  const selectedSeats = useSelector((s) => s.seat?.selectedSeats || []);
 
-  // hàm xử lý khi click chọn ghế
-  const handleSeatClick = (seat) => {
-    // ghế đã bán rồi thì không cho bấm
+  const isSelected = (seat) =>
+    selectedSeats.some((s) => s.seatId === seat._id);
+
+  const handleClick = (seat) => {
     if (seat.isBooked) return;
-
-    // gửi thông tin ghế lên redux
     dispatch(toggleSeat({
-      seatId: seat._id || seat.code,
+      seatId: seat._id,
       seatNumber: seat.code,
-      type: seat.type || 'STANDARD',
-      price: seat.price || (seat.type === 'VIP' ? 90000 : 70000)
+      type: seat.type,
+      price: seat.price,
     }));
   };
 
-  // kiểm tra xem ghế này có đang được chọn không
-  const isSeatSelected = (seat) => {
-    return selectedSeats.some((s) => s.seatId === (seat._id || seat.code));
-  };
+  // nhóm ghế theo hàng A, B, C...
+  const rows = {};
+  seats.forEach((seat) => {
+    const row = seat.code[0];
+    if (!rows[row]) rows[row] = [];
+    rows[row].push(seat);
+  });
+  const rowKeys = Object.keys(rows).sort();
 
-  // xác định màu sắc hiển thị cho từng loại ghế
-  const getSeatColor = (seat) => {
-    if (seat.isBooked) return 'bg-gray-700 text-gray-500 cursor-not-allowed opacity-60';
-    if (isSeatSelected(seat)) return 'bg-green-500 text-white font-bold ring-2 ring-green-300';
-    if (seat.type === 'VIP') return 'bg-yellow-500 hover:bg-yellow-400 text-black font-semibold';
-    return 'bg-slate-700 hover:bg-slate-600 text-white'; // ghế thường
+  // lấy số ghế nhiều nhất (để vẽ số cột)
+  const standardRow = rowKeys.find((r) => rows[r][0]?.type !== 'DOUBLE');
+  const colCount = standardRow ? rows[standardRow].length : 8;
+  const halfCol = Math.ceil(colCount / 2);
+
+  const getSeatClass = (seat) => {
+    const sel = isSelected(seat);
+    const base = 'flex items-center justify-center rounded-t-md text-xs font-semibold transition-all duration-150 cursor-pointer select-none';
+    if (seat.isBooked) return `${base} bg-gray-700/50 text-gray-600 cursor-not-allowed`;
+    if (sel) return `${base} bg-orange-500 text-white ring-2 ring-orange-300 scale-105`;
+    if (seat.type === 'VIP') return `${base} bg-red-500/80 hover:bg-red-400 text-white`;
+    if (seat.type === 'DOUBLE') return `${base} bg-purple-600/80 hover:bg-purple-500 text-white`;
+    return `${base} bg-slate-600 hover:bg-slate-500 text-white`;
   };
 
   return (
-    <div className="w-full flex flex-col items-center p-4 bg-gray-900 rounded-xl text-white">
-      {/* màn hình chiếu */}
-      <div className="w-full max-w-xl mb-8 text-center">
-        <div className="h-2 w-full bg-cyan-400 rounded-full shadow-[0_0_15px_rgba(6,182,212,0.8)] mb-2"></div>
-        <p className="text-xs uppercase tracking-widest text-gray-400">Màn hình chiếu</p>
-      </div>
-
-      {/* sơ đồ ghế dạng lưới */}
-      <div className="grid grid-cols-8 sm:grid-cols-10 gap-2 mb-8 max-w-2xl">
-        {seats.map((seat) => (
-          <button
-            key={seat._id || seat.code}
-            type="button"
-            disabled={seat.isBooked}
-            onClick={() => handleSeatClick(seat)}
-            className={`w-8 h-8 sm:w-10 sm:h-10 text-xs sm:text-sm rounded-t-lg transition-all duration-150 flex items-center justify-center ${getSeatColor(seat)}`}
-            title={`Ghế ${seat.code} - ${seat.type || 'Thường'} - ${(seat.price || 70000).toLocaleString()}đ`}
-          >
-            {seat.code}
-          </button>
+    <div className="w-full">
+      {/* chú thích màu ghế */}
+      <div className="flex flex-wrap gap-3 mb-5 text-xs text-gray-400">
+        {[
+          { color: 'bg-slate-600', label: 'Available' },
+          { color: 'bg-orange-500', label: 'Selected' },
+          { color: 'bg-gray-700/50', label: 'Unavailable' },
+          { color: 'bg-red-500/80', label: 'VIP' },
+          { color: 'bg-purple-600/80 w-8', label: 'Double seat' },
+        ].map((item) => (
+          <div key={item.label} className="flex items-center gap-1.5">
+            <div className={`h-3.5 ${item.color.includes('w-8') ? 'w-7' : 'w-3.5'} rounded ${item.color}`}></div>
+            <span>{item.label}</span>
+          </div>
         ))}
       </div>
 
-      {/* chú thích các loại ghế */}
-      <div className="flex flex-wrap justify-center gap-4 text-xs text-gray-300 border-t border-gray-800 pt-4">
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-slate-700 rounded"></div>
-          <span>Ghế thường (70k)</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-yellow-500 rounded"></div>
-          <span>Ghế VIP (90k)</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-green-500 rounded"></div>
-          <span>Đang chọn</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-gray-700 rounded opacity-60"></div>
-          <span>Đã bán</span>
-        </div>
+      {/* màn chiếu */}
+      <div className="text-center mb-5">
+        <div className="h-0.5 w-4/5 mx-auto bg-gradient-to-r from-transparent via-gray-400 to-transparent mb-1 rounded-full"></div>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-gray-500">SCREEN</span>
       </div>
+
+      {/* số cột */}
+      <div className="flex justify-center mb-1.5">
+        <div className="w-6"></div>
+        <div className="flex gap-1 sm:gap-1.5 md:gap-2">
+          {Array.from({ length: colCount }, (_, i) => (
+            <React.Fragment key={i}>
+              {i === halfCol && <div className="w-3 sm:w-5 md:w-6"></div>}
+              <div className="w-7 sm:w-9 md:w-10 text-center text-[10px] sm:text-xs text-gray-500">{i + 1}</div>
+            </React.Fragment>
+          ))}
+        </div>
+        <div className="w-6"></div>
+      </div>
+
+      {/* lưới ghế */}
+      {rowKeys.map((rowKey) => {
+        const rowSeats = rows[rowKey];
+        const isDoubleRow = rowSeats[0]?.type === 'DOUBLE';
+
+        return (
+          <div key={rowKey} className="flex items-center gap-1 sm:gap-1.5 md:gap-2 mb-1.5 sm:mb-2 justify-center">
+            {/* nhãn hàng trái */}
+            <span className="w-6 text-center text-[11px] sm:text-xs font-medium text-gray-500">{rowKey}</span>
+
+            {/* ghế trong hàng */}
+            <div className="flex gap-1 sm:gap-1.5 md:gap-2">
+              {rowSeats.map((seat, idx) => (
+                <React.Fragment key={seat._id}>
+                  {/* khoảng lối đi giữa */}
+                  {!isDoubleRow && idx === halfCol && <div className="w-3 sm:w-5 md:w-6"></div>}
+                  {isDoubleRow && idx === Math.ceil(rowSeats.length / 2) && <div className="w-3 sm:w-5 md:w-6"></div>}
+
+                  <button
+                    onClick={() => handleClick(seat)}
+                    disabled={seat.isBooked}
+                    className={`${isDoubleRow ? 'w-[60px] sm:w-[78px] md:w-[88px]' : 'w-7 sm:w-9 md:w-10'} h-7 sm:h-8 md:h-9 ${getSeatClass(seat)}`}
+                    title={`${seat.code} - ${seat.type} - ${(seat.price || 0).toLocaleString()}đ`}
+                  >
+                    {isSelected(seat) ? seat.code : isDoubleRow ? '— —' : ''}
+                  </button>
+                </React.Fragment>
+              ))}
+            </div>
+
+            {/* nhãn hàng phải */}
+            <span className="w-6 text-center text-[11px] sm:text-xs font-medium text-gray-500">{rowKey}</span>
+          </div>
+        );
+      })}
+
+      {/* footer ghế đang chọn */}
+      {selectedSeats.length > 0 && (
+        <div className="mt-5 flex justify-between items-center text-sm border-t border-gray-700 pt-3">
+          <div>
+            <span className="text-gray-400 uppercase text-xs tracking-widest mr-2">YOUR SEATS</span>
+            <span className="text-orange-400 font-bold">
+              {selectedSeats.map((s) => s.seatNumber).join(', ')}
+            </span>
+          </div>
+          <span className="text-gray-500 text-xs italic">A great view, right in the middle.</span>
+        </div>
+      )}
     </div>
   );
 };
