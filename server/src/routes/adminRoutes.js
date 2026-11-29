@@ -17,6 +17,7 @@ router.delete("/movies/:id", c.deleteMovie);
 
 // Phòng chiếu
 router.get("/rooms", c.listRooms);
+router.post("/rooms", c.createRoom);
 
 // Suất chiếu
 router.get("/showtimes", c.listShowtimes);

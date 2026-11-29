@@ -4,7 +4,7 @@
 
 /* hỗ trợ giao diện sáng toàn trang khi bật light mode từ ThemeContext */
 html[data-theme="light"] body {
-  background-color: #f4f6f8;
+  background-color: #eaedf2;
   color: #1e293b;
 }
 
@@ -17,7 +17,7 @@ html[data-theme="light"] :is(
   .bg-gray-950,
   .bg-slate-950
 ) {
-  background-color: #f4f6f8 !important;
+  background-color: #eaedf2 !important;
   color: #1e293b !important;
 }
 
@@ -36,7 +36,8 @@ html[data-theme="light"] :is(
 ) {
   background-color: #ffffff !important;
   color: #1e293b !important;
-  border-color: #e2e8f0 !important;
+  border-color: #dbe2ea !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
 /* dải tiêu đề và badge mờ */
@@ -96,7 +97,7 @@ html[data-theme="light"] button:disabled {
 
 /* giao diện sáng cho các trang Auth (Login, Register, Profile) dùng Auth.css */
 html[data-theme="light"] .auth-page {
-  --bhc-bg: #f4f6f8;
+  --bhc-bg: #eaedf2;
   --bhc-card: #ffffff;
   --bhc-input: #f8fafc;
   --bhc-border: #cbd5e1;
@@ -113,16 +114,54 @@ html[data-theme="light"] .auth-page input {
 }
 
 /* ẩn header phụ trong AuthLayout để không bị trùng với Navbar chung */
-.auth-page .auth-header {
+.auth-page .auth-header,
+.pf-page .uh {
+  display: none;
+}
+
+/* giao diện sáng cho trang Profile dùng Profile.css */
+html[data-theme="light"] .pf-page {
+  --pf-bg: #eaedf2;
+  --pf-card: #ffffff;
+  --pf-line: #dbe2ea;
+  --pf-muted: #64748b;
+  color: #1e293b;
+}
+
+html[data-theme="light"] .pf-page :is(h1, h2, h3, label, strong) {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .pf-page :is(input, .pf-btn-outline, .pf-edit) {
+  color: #1e293b;
+}
+
+/* gọn thanh sub-menu Admin để không lặp logo và nút tài khoản với Navbar chung */
+.ad-page .ad-header {
+  position: sticky;
+  top: 64px;
+  z-index: 30;
+  background: var(--ad-bg);
+  justify-content: center;
+  padding: 6px 16px;
+}
+
+.ad-page .ad-nav-link {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+
+.ad-page .ad-header .ad-brand,
+.ad-page .ad-header > *:last-child {
   display: none;
 }
 
 /* giao diện sáng cho các trang Admin dùng Admin.css */
 html[data-theme="light"] .ad-page {
-  --ad-bg: #f4f6f8;
+  --ad-bg: #eaedf2;
   --ad-card: #ffffff;
   --ad-input: #f8fafc;
-  --ad-line: #e2e8f0;
+  --ad-line: #dbe2ea;
   --ad-muted: #64748b;
   --ad-lime: #16a34a;
   color: #1e293b;
@@ -142,4 +181,29 @@ html[data-theme="light"] .ad-page :is(h1, h2, h3, th, td, label, .ad-brand, .ad-
 
 html[data-theme="light"] .ad-page :is(input, select, textarea) {
   color: #1e293b;
+}
+
+/* badge trạng thái phim đẹp ở cả giao diện tối và sáng */
+.ad-page .ad-badge--now {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.ad-page .ad-badge--soon {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+html[data-theme="light"] .ad-page .ad-badge--now {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+html[data-theme="light"] .ad-page .ad-badge--soon {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
 }

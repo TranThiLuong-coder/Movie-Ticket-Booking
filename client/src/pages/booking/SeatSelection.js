@@ -45,7 +45,10 @@ const SeatSelection = () => {
     for (let i = 0; i < rowsCount; i++) {
       const row = String.fromCharCode(65 + i);
       const isDouble = row === 'H';
-      const count = isDouble ? Math.floor(seatsPerRow / 2) : seatsPerRow;
+      const halfCol = Math.ceil(seatsPerRow / 2);
+      const count = isDouble
+        ? Math.floor(halfCol / 2) + Math.floor((seatsPerRow - halfCol) / 2)
+        : seatsPerRow;
       const type = isDouble ? 'DOUBLE' : vipRows.includes(row) ? 'VIP' : 'STANDARD';
       for (let n = 1; n <= count; n++) {
         const code = `${row}${n}`;

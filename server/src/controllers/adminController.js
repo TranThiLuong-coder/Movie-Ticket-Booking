@@ -132,9 +132,80 @@ exports.listRooms = async (req, res, next) => {
           name: r.name,
           rows,
           cols,
+          vipRows: r.vipRows || [],
           totalSeats: (r.seats && r.seats.length) || rows * cols,
         };
       }),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.createRoom = async (req, res, next) => {
+  try {
+    const { name, rowsCount, seatsPerRow, vipRows } = req.body;
+    if (!name?.trim()) return res.status(400).json({ message: "Vui lòng nhập tên phòng" });
+
+    const rows = Number(rowsCount);
+    const cols = Number(seatsPerRow);
+    if (!(rows >= 1 && rows <= 12)) {
+      return res.status(400).json({ message: "Số hàng ghế phải từ 1 đến 12" });
+    }
+    if (!(cols >= 4 && cols <= 14)) {
+      return res.status(400).json({ message: "Số ghế mỗi hàng phải từ 4 đến 14" });
+    }
+
+    const exists = await Room().findOne({ name: name.trim() });
+    if (exists) {
+      return res.status(409).json({ message: "Tên phòng chiếu đã tồn tại" });
+    }
+
+    const parsedVipRows = Array.isArray(vipRows)
+      ? vipRows.map((v) => String(v).trim().toUpperCase()).filter(Boolean)
+      : String(vipRows || "")
+          .split(",")
+          .map((v) => v.trim().toUpperCase())
+          .filter(Boolean);
+
+    // sinh danh sách ghế mẫu theo số hàng, số ghế mỗi hàng và hàng VIP
+    const seats = [];
+    const halfCol = Math.ceil(cols / 2);
+    for (let i = 0; i < rows; i++) {
+      const row = String.fromCharCode(65 + i);
+      const isDouble = row === "H";
+      const count = isDouble
+        ? Math.floor(halfCol / 2) + Math.floor((cols - halfCol) / 2)
+        : cols;
+      const seatType = isDouble ? "DOUBLE" : parsedVipRows.includes(row) ? "VIP" : "STANDARD";
+
+      for (let num = 1; num <= count; num++) {
+        seats.push({
+          seatCode: `${row}${num}`,
+          row,
+          number: num,
+          seatType,
+        });
+      }
+    }
+
+    const room = await Room().create({
+      name: name.trim(),
+      rowsCount: rows,
+      seatsPerRow: cols,
+      vipRows: parsedVipRows,
+      seats,
+    });
+
+    res.status(201).json({
+      room: {
+        id: room._id,
+        name: room.name,
+        rows: room.rowsCount,
+        cols: room.seatsPerRow,
+        vipRows: room.vipRows,
+        totalSeats: room.seats.length,
+      },
     });
   } catch (err) {
     next(err);
@@ -248,7 +319,7 @@ exports.deleteShowtime = async (req, res, next) => {
   }
 };
 
-/* ===================== THỐNG KÊ DOANH THU ===================== */
+/* ===================== THỐNG KÊ DOANH THU (AGGREGATION PIPELINE) ===================== */
 exports.revenueStats = async (req, res, next) => {
   try {
     const B = Booking();
@@ -264,42 +335,70 @@ exports.revenueStats = async (req, res, next) => {
       );
     }
     const f = stFields();
+    const showtimeCol = Showtime().collection.name;
+    const movieCol = Movie().collection.name;
 
-    const bookings = await B.find().populate({
-      path: bf.showtime,
-      populate: { path: f.movie, select: "title" },
-    });
+    const matchStage = bf.status ? { [bf.status]: { $ne: "CANCELLED" } } : {};
+    const ticketExpr = bf.seats
+      ? { $cond: [{ $isArray: `$${bf.seats}` }, { $size: `$${bf.seats}` }, 1] }
+      : 1;
 
-    const byMovie = new Map();
-    const byDay = new Map();
+    const basePipeline = [
+      { $match: matchStage },
+      {
+        $lookup: {
+          from: showtimeCol,
+          localField: bf.showtime,
+          foreignField: "_id",
+          as: "st",
+        },
+      },
+      { $unwind: "$st" },
+    ];
 
-    bookings.forEach((b) => {
-      if (bf.status && /cancel|huy|hủy|fail/i.test(String(b[bf.status]))) return;
-      const st = b[bf.showtime];
-      if (!st) return;
+    const [byMovie, byDay] = await Promise.all([
+      B.aggregate([
+        ...basePipeline,
+        {
+          $lookup: {
+            from: movieCol,
+            localField: `st.${f.movie}`,
+            foreignField: "_id",
+            as: "mv",
+          },
+        },
+        { $unwind: { path: "$mv", preserveNullAndEmptyArrays: true } },
+        {
+          $group: {
+            _id: { $ifNull: ["$mv.title", "Khác"] },
+            revenue: { $sum: { $ifNull: [`$${bf.price}`, 0] } },
+            tickets: { $sum: ticketExpr },
+          },
+        },
+        { $project: { _id: 0, title: "$_id", revenue: 1, tickets: 1 } },
+        { $sort: { revenue: -1 } },
+      ]),
+      B.aggregate([
+        ...basePipeline,
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: `$st.${f.start}`,
+                timezone: "Asia/Ho_Chi_Minh",
+              },
+            },
+            revenue: { $sum: { $ifNull: [`$${bf.price}`, 0] } },
+            tickets: { $sum: ticketExpr },
+          },
+        },
+        { $project: { _id: 0, date: "$_id", revenue: 1, tickets: 1 } },
+        { $sort: { date: -1 } },
+      ]),
+    ]);
 
-      const revenue = Number(b[bf.price]) || 0;
-      const tickets = bf.seats && Array.isArray(b[bf.seats]) ? b[bf.seats].length : 1;
-
-      const title = st[f.movie]?.title || "Khác";
-      const m = byMovie.get(title) || { title, revenue: 0, tickets: 0 };
-      m.revenue += revenue;
-      m.tickets += tickets;
-      byMovie.set(title, m);
-
-      const day = new Date(st[f.start]).toLocaleDateString("sv-SE", {
-        timeZone: "Asia/Ho_Chi_Minh",
-      }); // yyyy-mm-dd
-      const d = byDay.get(day) || { date: day, revenue: 0, tickets: 0 };
-      d.revenue += revenue;
-      d.tickets += tickets;
-      byDay.set(day, d);
-    });
-
-    res.json({
-      byMovie: [...byMovie.values()].sort((a, b) => b.revenue - a.revenue),
-      byDay: [...byDay.values()].sort((a, b) => (a.date < b.date ? 1 : -1)),
-    });
+    res.json({ byMovie, byDay });
   } catch (err) {
     next(err);
   }

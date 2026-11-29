@@ -17,6 +17,7 @@ import Navbar from "./components/common/Navbar";
 import SeatSelection from './pages/booking/SeatSelection';
 import Checkout from './pages/booking/Checkout';
 import Confirmation from './pages/booking/Confirmation';
+import NotFound from './pages/NotFound';
 
 function App() {
   const { pathname } = useLocation();
@@ -62,6 +63,7 @@ function App() {
         <Route path="/booking/:showtimeId/checkout" element={<Checkout />} />
         <Route path="/booking/:showtimeId/seats" element={<SeatSelection />} />
         <Route path="/booking/:showtimeId" element={<SeatSelection />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );
