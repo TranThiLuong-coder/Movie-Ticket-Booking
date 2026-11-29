@@ -263,15 +263,6 @@ html[data-theme="light"] .date-btn-active {
   color: #ff7347 !important;
 }
 
-html[data-theme="light"] .btn-book-hero,
-html[data-theme="light"] .btn-book-hero * {
-  color: #000000 !important;
-}
-
-html[data-theme="light"] .icon-play-trailer {
-  color: #ff7347 !important;
-}
-
 html[data-theme="light"] .age-badge {
   color: #ffffff !important;
 }

@@ -184,7 +184,7 @@ const Home = () => {
                         <div>
                             <Link
                                 to={`/schedules?movieId=${movie._id}`}
-                                className="btn-book-hero inline-block rounded-lg bg-[#ff7347] px-5 py-2 text-xs font-bold text-black transition hover:bg-[#ff5a26]"
+                                className="flex-1 rounded-lg bg-[#ff7347] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#ff5a26]"
                             >
                                 Đặt vé
                             </Link>
