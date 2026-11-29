@@ -25,10 +25,11 @@ const SeatSelection = () => {
   useEffect(() => {
     if (!authLoading && !user && !alertedRef.current) {
       alertedRef.current = true;
+      sessionStorage.setItem('bhc_redirect', `/booking/${showtimeId}`);
       alert('Vui lòng đăng nhập để đặt vé!');
       navigate('/login', { replace: true });
     }
-  }, [authLoading, user, navigate]);
+  }, [authLoading, user, navigate, showtimeId]);
 
   const selectedSeats = useSelector((s) => s.seat?.selectedSeats || []);
   const { formattedTime, timeLeft } = useCountdown(300);
