@@ -22,9 +22,9 @@ const EMPTY = {
 };
 
 const badge = (status) => {
-  if (status === "NOW_SHOWING") return <span className="ad-badge ad-badge--now">Đang chiếu</span>;
-  if (status === "COMING_SOON") return <span className="ad-badge ad-badge--soon">Sắp chiếu</span>;
-  return <span className="ad-badge ad-badge--other">{status || "—"}</span>;
+  if (status === "NOW_SHOWING") return <span className="adm-badge adm-badge--now">Đang chiếu</span>;
+  if (status === "COMING_SOON") return <span className="adm-badge adm-badge--soon">Sắp chiếu</span>;
+  return <span className="adm-badge adm-badge--other">{status || "—"}</span>;
 };
 
 export default function MovieManager() {
@@ -96,23 +96,23 @@ export default function MovieManager() {
 
   return (
     <>
-      <h1 className="ad-title">Quản lý phim</h1>
-      <p className="ad-sub">Thêm phim mới và quản lý danh sách phim của rạp.</p>
+      <h1 className="adm-title">Quản lý phim</h1>
+      <p className="adm-sub">Thêm phim mới và quản lý danh sách phim của rạp.</p>
 
-      {error && <p className="ad-alert ad-alert--error">{error}</p>}
-      {ok && <p className="ad-alert ad-alert--ok">{ok}</p>}
+      {error && <p className="adm-alert adm-alert--error">{error}</p>}
+      {ok && <p className="adm-alert adm-alert--ok">{ok}</p>}
 
-      <form className="ad-card" onSubmit={onSubmit}>
-        <div className="ad-card-head">
+      <form className="adm-card" onSubmit={onSubmit}>
+        <div className="adm-card-head">
           <h2>Thêm phim</h2>
         </div>
 
-        <div className="ad-form-grid">
-          <div className="ad-field">
+        <div className="adm-form-grid">
+          <div className="adm-field">
             <label htmlFor="title">Tên phim</label>
             <input id="title" name="title" value={form.title} onChange={onChange} placeholder="Nhập tên phim" required />
           </div>
-          <div className="ad-field" style={{ gridColumn: "1 / -1" }}>
+          <div className="adm-field" style={{ gridColumn: "1 / -1" }}>
             <label>Thể loại (chọn 1 hoặc nhiều)</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "4px" }}>
               {GENRES.map((g) => {
@@ -128,8 +128,8 @@ export default function MovieManager() {
                       fontSize: "12px",
                       fontWeight: 600,
                       cursor: "pointer",
-                      border: selected ? "1px solid #ff7347" : "1px solid var(--ad-line)",
-                      background: selected ? "#ff7347" : "var(--ad-input)",
+                      border: selected ? "1px solid #ff7347" : "1px solid var(--adm-line)",
+                      background: selected ? "#ff7347" : "var(--adm-input)",
                       color: selected ? "#ffffff" : "inherit",
                       transition: "0.15s",
                     }}
@@ -140,11 +140,11 @@ export default function MovieManager() {
               })}
             </div>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="duration">Thời lượng</label>
             <input id="duration" name="duration" type="number" min="1" value={form.duration} onChange={onChange} placeholder="Nhập thời lượng (phút)" required />
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="status">Trạng thái</label>
             <select id="status" name="status" value={form.status} onChange={onChange} required>
               <option value="">Chọn trạng thái</option>
@@ -153,11 +153,11 @@ export default function MovieManager() {
               ))}
             </select>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="releaseDate">Ngày khởi chiếu</label>
             <input id="releaseDate" name="releaseDate" type="date" value={form.releaseDate} onChange={onChange} required />
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="ageRating">Giới hạn tuổi</label>
             <select id="ageRating" name="ageRating" value={form.ageRating} onChange={onChange}>
               <option value="P">P - Mọi lứa tuổi</option>
@@ -166,15 +166,15 @@ export default function MovieManager() {
               <option value="T18">T18</option>
             </select>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="poster">Link ảnh Poster</label>
             <input id="poster" name="poster" value={form.poster} onChange={onChange} placeholder="https://..." />
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="trailer">Link Trailer YouTube</label>
             <input id="trailer" name="trailer" value={form.trailer} onChange={onChange} placeholder="https://www.youtube.com/watch?v=..." />
           </div>
-          <div className="ad-field" style={{ gridColumn: "1 / -1" }}>
+          <div className="adm-field" style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="description">Mô tả phim</label>
             <textarea
               id="description"
@@ -187,20 +187,20 @@ export default function MovieManager() {
           </div>
         </div>
 
-        <div className="ad-form-actions">
-          <button type="submit" className="ad-btn" disabled={saving}>
+        <div className="adm-form-actions">
+          <button type="submit" className="adm-btn" disabled={saving}>
             {saving ? "Đang thêm..." : "Thêm phim"}
           </button>
         </div>
       </form>
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <h2>Danh sách phim</h2>
-          <span className="ad-count">{movies.length} phim</span>
+          <span className="adm-count">{movies.length} phim</span>
         </div>
 
-        <table className="ad-table">
+        <table className="adm-table">
           <thead>
             <tr>
               <th>Tên phim</th>
@@ -212,10 +212,10 @@ export default function MovieManager() {
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan="5" className="ad-empty">Đang tải...</td></tr>
+              <tr><td colSpan="5" className="adm-empty">Đang tải...</td></tr>
             )}
             {!loading && movies.length === 0 && (
-              <tr><td colSpan="5" className="ad-empty">Chưa có phim nào</td></tr>
+              <tr><td colSpan="5" className="adm-empty">Chưa có phim nào</td></tr>
             )}
             {movies.map((m) => (
               <tr key={m.id}>
@@ -224,7 +224,7 @@ export default function MovieManager() {
                 <td>{m.duration} phút</td>
                 <td>{badge(m.status)}</td>
                 <td>
-                  <button type="button" className="ad-btn ad-btn--sm" onClick={() => onDelete(m)}>
+                  <button type="button" className="adm-btn adm-btn--sm" onClick={() => onDelete(m)}>
                     Xóa
                   </button>
                 </td>

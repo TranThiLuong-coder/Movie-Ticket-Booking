@@ -79,19 +79,19 @@ export default function VoucherManager() {
 
   return (
     <>
-      <h1 className="ad-title">Quản lý voucher</h1>
-      <p className="ad-sub">Tạo mới, gia hạn và bật/tắt mã giảm giá cho khách đặt vé.</p>
+      <h1 className="adm-title">Quản lý voucher</h1>
+      <p className="adm-sub">Tạo mới, gia hạn và bật/tắt mã giảm giá cho khách đặt vé.</p>
 
-      {error && <p className="ad-alert ad-alert--error">{error}</p>}
-      {ok && <p className="ad-alert ad-alert--ok">{ok}</p>}
+      {error && <p className="adm-alert adm-alert--error">{error}</p>}
+      {ok && <p className="adm-alert adm-alert--ok">{ok}</p>}
 
-      <form className="ad-card" onSubmit={onSubmit}>
-        <div className="ad-card-head">
+      <form className="adm-card" onSubmit={onSubmit}>
+        <div className="adm-card-head">
           <h2>Thêm voucher</h2>
         </div>
 
-        <div className="ad-form-grid">
-          <div className="ad-field">
+        <div className="adm-form-grid">
+          <div className="adm-field">
             <label htmlFor="v-code">Mã voucher</label>
             <input
               id="v-code"
@@ -104,7 +104,7 @@ export default function VoucherManager() {
             />
           </div>
 
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="v-type">Loại giảm giá</label>
             <select id="v-type" name="discountType" value={form.discountType} onChange={onChange}>
               <option value="FIXED">Giảm số tiền cố định (VNĐ)</option>
@@ -112,7 +112,7 @@ export default function VoucherManager() {
             </select>
           </div>
 
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="v-val">
               Giá trị giảm ({form.discountType === "PERCENT" ? "%" : "VNĐ"})
             </label>
@@ -129,7 +129,7 @@ export default function VoucherManager() {
             />
           </div>
 
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="v-min">Đơn tối thiểu (VNĐ)</label>
             <input
               id="v-min"
@@ -141,7 +141,7 @@ export default function VoucherManager() {
             />
           </div>
 
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="v-max">Số lượt tối đa</label>
             <input
               id="v-max"
@@ -154,7 +154,7 @@ export default function VoucherManager() {
             />
           </div>
 
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="v-exp">Hạn sử dụng</label>
             <input
               id="v-exp"
@@ -169,20 +169,20 @@ export default function VoucherManager() {
           </div>
         </div>
 
-        <div className="ad-form-actions">
-          <button type="submit" className="ad-btn" disabled={saving}>
+        <div className="adm-form-actions">
+          <button type="submit" className="adm-btn" disabled={saving}>
             {saving ? "Đang tạo..." : "Thêm voucher"}
           </button>
         </div>
       </form>
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <h2>Danh sách voucher</h2>
-          <span className="ad-count">{vouchers.length} mã</span>
+          <span className="adm-count">{vouchers.length} mã</span>
         </div>
 
-        <table className="ad-table">
+        <table className="adm-table">
           <thead>
             <tr>
               <th>Mã</th>
@@ -196,10 +196,10 @@ export default function VoucherManager() {
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan="7" className="ad-empty">Đang tải...</td></tr>
+              <tr><td colSpan="7" className="adm-empty">Đang tải...</td></tr>
             )}
             {!loading && vouchers.length === 0 && (
-              <tr><td colSpan="7" className="ad-empty">Chưa có voucher nào</td></tr>
+              <tr><td colSpan="7" className="adm-empty">Chưa có voucher nào</td></tr>
             )}
             {vouchers.map((v) => {
               const expired = new Date(v.expiresAt) < new Date();
@@ -216,18 +216,18 @@ export default function VoucherManager() {
                   <td>{new Date(v.expiresAt).toLocaleDateString("vi-VN")}</td>
                   <td>
                     {expired ? (
-                      <span className="ad-badge ad-badge--other">Hết hạn</span>
+                      <span className="adm-badge adm-badge--other">Hết hạn</span>
                     ) : v.isActive ? (
-                      <span className="ad-badge ad-badge--now">Hoạt động</span>
+                      <span className="adm-badge adm-badge--now">Hoạt động</span>
                     ) : (
-                      <span className="ad-badge ad-badge--soon">Tạm ngưng</span>
+                      <span className="adm-badge adm-badge--soon">Tạm ngưng</span>
                     )}
                   </td>
                   <td>
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                       <button
                         type="button"
-                        className="ad-btn ad-btn--sm"
+                        className="adm-btn adm-btn--sm"
                         style={{ background: v.isActive ? "#64748b" : "#16a34a" }}
                         onClick={() => toggleActive(v)}
                       >
@@ -235,7 +235,7 @@ export default function VoucherManager() {
                       </button>
                       <button
                         type="button"
-                        className="ad-btn ad-btn--sm"
+                        className="adm-btn adm-btn--sm"
                         onClick={() => onDelete(v)}
                       >
                         Xóa

@@ -161,19 +161,19 @@ export default function ShowtimeManager() {
 
   return (
     <>
-      <h1 className="ad-title">Quản lý suất chiếu</h1>
-      <p className="ad-sub">Tạo suất chiếu mới và quản lý lịch chiếu của rạp.</p>
+      <h1 className="adm-title">Quản lý suất chiếu</h1>
+      <p className="adm-sub">Tạo suất chiếu mới và quản lý lịch chiếu của rạp.</p>
 
-      {error && <p className="ad-alert ad-alert--error">{error}</p>}
-      {ok && <p className="ad-alert ad-alert--ok">{ok}</p>}
+      {error && <p className="adm-alert adm-alert--error">{error}</p>}
+      {ok && <p className="adm-alert adm-alert--ok">{ok}</p>}
 
-      <form className="ad-card" onSubmit={onSubmit}>
-        <div className="ad-card-head">
+      <form className="adm-card" onSubmit={onSubmit}>
+        <div className="adm-card-head">
           <h2>Tạo suất chiếu</h2>
         </div>
 
-        <div className="ad-form-grid ad-form-grid--2">
-          <div className="ad-field">
+        <div className="adm-form-grid adm-form-grid--2">
+          <div className="adm-field">
             <label htmlFor="movieId">Phim</label>
             <select id="movieId" name="movieId" value={form.movieId} onChange={onChange} required>
               <option value="">Chọn phim</option>
@@ -182,7 +182,7 @@ export default function ShowtimeManager() {
               ))}
             </select>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="roomId">Phòng chiếu</label>
             <select id="roomId" name="roomId" value={form.roomId} onChange={onChange} required>
               <option value="">Chọn phòng chiếu</option>
@@ -191,7 +191,7 @@ export default function ShowtimeManager() {
               ))}
             </select>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="date">Ngày chiếu</label>
             <input
               id="date"
@@ -204,7 +204,7 @@ export default function ShowtimeManager() {
               required
             />
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <label htmlFor="time">Giờ bắt đầu</label>
             <input
               id="time"
@@ -230,8 +230,8 @@ export default function ShowtimeManager() {
                       fontSize: "12px",
                       fontWeight: 600,
                       cursor: "pointer",
-                      border: active ? "1px solid #ff7347" : "1px solid var(--ad-line)",
-                      background: active ? "#ff7347" : "var(--ad-input)",
+                      border: active ? "1px solid #ff7347" : "1px solid var(--adm-line)",
+                      background: active ? "#ff7347" : "var(--adm-input)",
                       color: active ? "#ffffff" : "inherit",
                     }}
                   >
@@ -263,17 +263,17 @@ export default function ShowtimeManager() {
           </div>
         </div>
 
-        <div className="ad-form-actions">
-          <button type="submit" className="ad-btn" disabled={saving}>
+        <div className="adm-form-actions">
+          <button type="submit" className="adm-btn" disabled={saving}>
             {saving ? "Đang tạo..." : "Tạo suất chiếu"}
           </button>
         </div>
       </form>
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <h2>Danh sách suất chiếu</h2>
-          <span className="ad-count">{filteredShowtimes.length} suất chiếu</span>
+          <span className="adm-count">{filteredShowtimes.length} suất chiếu</span>
         </div>
 
         {/* thanh lọc nhanh theo ngày, phòng và phim */}
@@ -285,7 +285,7 @@ export default function ShowtimeManager() {
             marginBottom: "16px",
           }}
         >
-          <div className="ad-field">
+          <div className="adm-field">
             <select value={filterDate} onChange={(e) => setFilterDate(e.target.value)}>
               <option value="">Tất cả ngày chiếu</option>
               {dateOptions.map((d) => (
@@ -293,7 +293,7 @@ export default function ShowtimeManager() {
               ))}
             </select>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <select value={filterRoom} onChange={(e) => setFilterRoom(e.target.value)}>
               <option value="">Tất cả phòng chiếu</option>
               {rooms.map((r) => (
@@ -301,7 +301,7 @@ export default function ShowtimeManager() {
               ))}
             </select>
           </div>
-          <div className="ad-field">
+          <div className="adm-field">
             <select value={filterMovie} onChange={(e) => setFilterMovie(e.target.value)}>
               <option value="">Tất cả phim</option>
               {movies.map((m) => (
@@ -320,8 +320,8 @@ export default function ShowtimeManager() {
               style={{
                 padding: "8px 14px",
                 borderRadius: "10px",
-                border: "1px solid var(--ad-line)",
-                background: "var(--ad-input)",
+                border: "1px solid var(--adm-line)",
+                background: "var(--adm-input)",
                 color: "inherit",
                 fontSize: "13px",
                 fontWeight: 600,
@@ -333,9 +333,9 @@ export default function ShowtimeManager() {
           )}
         </div>
 
-        {loading && <p className="ad-empty">Đang tải...</p>}
+        {loading && <p className="adm-empty">Đang tải...</p>}
         {!loading && filteredShowtimes.length === 0 && (
-          <p className="ad-empty">Không có suất chiếu nào phù hợp</p>
+          <p className="adm-empty">Không có suất chiếu nào phù hợp</p>
         )}
 
         {!loading && groupedByDate.length > 0 && (
@@ -344,17 +344,17 @@ export default function ShowtimeManager() {
               <div
                 key={day.date}
                 style={{
-                  border: "1px solid var(--ad-line)",
+                  border: "1px solid var(--adm-line)",
                   borderRadius: "12px",
                   padding: "16px",
-                  background: "var(--ad-input)",
+                  background: "var(--adm-input)",
                 }}
               >
                 <h3 style={{ margin: "0 0 12px", fontSize: "15px", fontWeight: 700, color: "#ff7347" }}>
                   Ngày {day.date}
                 </h3>
 
-                <table className="ad-table" style={{ tableLayout: "fixed", width: "100%" }}>
+                <table className="adm-table" style={{ tableLayout: "fixed", width: "100%" }}>
                   <colgroup>
                     <col style={{ width: "22%" }} />
                     <col style={{ width: "14%" }} />
@@ -376,7 +376,7 @@ export default function ShowtimeManager() {
                           key={s.id}
                           style={
                             idx === 0 && roomIdx > 0
-                              ? { borderTop: "2px solid var(--ad-line)" }
+                              ? { borderTop: "2px solid var(--adm-line)" }
                               : undefined
                           }
                         >
@@ -388,7 +388,7 @@ export default function ShowtimeManager() {
                           <td>
                             <button
                               type="button"
-                              className="ad-btn ad-btn--sm"
+                              className="adm-btn adm-btn--sm"
                               onClick={() => onDelete(s)}
                             >
                               Xóa
