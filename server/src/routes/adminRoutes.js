@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect, authorize } = require("../middleware/authMiddleware");
 const { ADMIN_ROLE } = require("../utils/userFields");
 const c = require("../controllers/adminController");
+const vc = require("../controllers/voucherController");
 
 // Mọi route /api/admin/* đều yêu cầu đăng nhập + quyền admin
 router.use(protect, authorize(ADMIN_ROLE));
@@ -26,5 +27,11 @@ router.delete("/showtimes/:id", c.deleteShowtime);
 
 // Thống kê doanh thu
 router.get("/stats/revenue", c.revenueStats);
+
+// Voucher
+router.get("/vouchers", vc.listAllVouchers);
+router.post("/vouchers", vc.createVoucher);
+router.patch("/vouchers/:id", vc.updateVoucher);
+router.delete("/vouchers/:id", vc.deleteVoucher);
 
 module.exports = router;

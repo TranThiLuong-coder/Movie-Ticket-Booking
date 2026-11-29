@@ -32,7 +32,8 @@ const fillDefaults = (Model, data, defaults) => {
 const toMovie = (m) => ({
   id: m._id,
   title: m.title,
-  genre: (m.genres && m.genres[0]) || m.genre || "",
+  genre: (m.genres && m.genres.join(", ")) || m.genre || "",
+  genres: m.genres || [],
   duration: m.duration,
   status: m.status,
   releaseDate: m.releaseDate,
@@ -49,9 +50,15 @@ exports.listMovies = async (req, res, next) => {
 
 exports.createMovie = async (req, res, next) => {
   try {
-    const { title, genre, duration, status, releaseDate } = req.body;
+    const { title, genre, genres, duration, status, releaseDate, description, poster, trailer, ageRating } = req.body;
+    const genreList = Array.isArray(genres) && genres.length > 0
+      ? genres.filter(Boolean)
+      : genre
+      ? [genre]
+      : [];
+
     if (!title?.trim()) return res.status(400).json({ message: "Vui lòng nhập tên phim" });
-    if (!genre) return res.status(400).json({ message: "Vui lòng chọn thể loại" });
+    if (genreList.length === 0) return res.status(400).json({ message: "Vui lòng chọn ít nhất 1 thể loại" });
     if (!(Number(duration) > 0))
       return res.status(400).json({ message: "Thời lượng phải lớn hơn 0 phút" });
     if (!STATUSES.includes(status))
@@ -63,10 +70,14 @@ exports.createMovie = async (req, res, next) => {
       Movie(),
       {
         title: title.trim(),
-        genres: [genre],
+        genres: genreList,
         duration: Number(duration),
         status,
         releaseDate: new Date(releaseDate),
+        ...(description?.trim() ? { description: description.trim() } : {}),
+        ...(poster?.trim() ? { poster: poster.trim() } : {}),
+        ...(trailer?.trim() ? { trailer: trailer.trim() } : {}),
+        ...(ageRating?.trim() ? { ageRating: ageRating.trim() } : {}),
       },
       {
         description: "Đang cập nhật nội dung",

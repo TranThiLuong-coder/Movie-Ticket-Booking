@@ -29,6 +29,7 @@ const Checkout = () => {
   });
 
   const [showtimeInfo, setShowtimeInfo] = useState(null);
+  const [vouchers, setVouchers] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('MOMO');
   const [voucherInput, setVoucherInput] = useState('');
   const [appliedVoucher, setAppliedVoucher] = useState(null);
@@ -62,12 +63,16 @@ const Checkout = () => {
     }
   }, [user, setContact]);
 
-  // lấy thông tin suất chiếu hiển thị tóm tắt
+  // lấy thông tin suất chiếu và danh sách voucher còn hiệu lực
   useEffect(() => {
     if (!showtimeId || !user) return;
     axiosClient
       .get(`/seats/showtime/${showtimeId}`)
       .then((res) => setShowtimeInfo(res.data.data))
+      .catch(() => {});
+    axiosClient
+      .get('/vouchers')
+      .then((res) => setVouchers(res.data.data || []))
       .catch(() => {});
   }, [showtimeId, user]);
 
@@ -116,8 +121,8 @@ const Checkout = () => {
   };
 
   // gọi API kiểm tra mã giảm giá
-  const handleApplyVoucher = async () => {
-    const code = voucherInput.trim().toUpperCase();
+  const applyVoucherCode = async (rawCode) => {
+    const code = (rawCode || '').trim().toUpperCase();
     if (!code) {
       setVoucherMsg({ type: 'error', text: 'Vui lòng nhập mã giảm giá!' });
       return;
@@ -140,6 +145,8 @@ const Checkout = () => {
       });
     }
   };
+
+  const handleApplyVoucher = () => applyVoucherCode(voucherInput);
 
   // xác nhận đặt vé
   const handleConfirmBooking = async (e) => {
@@ -332,6 +339,58 @@ const Checkout = () => {
                 >
                   {voucherMsg.text}
                 </p>
+              )}
+
+              {/* danh sách voucher còn hạn để khách chọn nhanh */}
+              {vouchers.length > 0 && (
+                <div className="mt-4 pt-3 border-t border-gray-800">
+                  <p className="text-xs text-gray-400 mb-2">Mã ưu đãi hiện có:</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {vouchers.map((v) => {
+                      const eligible = subtotal >= (v.minOrderAmount || 0);
+                      const isSelected = appliedVoucher?.code === v.code;
+                      const discountLabel =
+                        v.discountType === 'PERCENT'
+                          ? `Giảm ${v.discountValue}%`
+                          : `Giảm ${v.discountValue.toLocaleString()}đ`;
+                      const expDate = new Date(v.expiresAt).toLocaleDateString('vi-VN');
+
+                      return (
+                        <button
+                          key={v.code}
+                          type="button"
+                          disabled={!eligible}
+                          onClick={() => {
+                            setVoucherInput(v.code);
+                            applyVoucherCode(v.code);
+                          }}
+                          className={`text-left p-3 rounded-xl border transition ${
+                            !eligible
+                              ? 'border-gray-800 opacity-50 cursor-not-allowed'
+                              : isSelected
+                              ? 'border-[#ff7347] bg-[#ff7347]/15'
+                              : isDark
+                              ? 'border-gray-800 bg-gray-950/60 hover:border-[#ff7347]/60'
+                              : 'border-gray-200 bg-gray-50 hover:border-[#ff7347]/60'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-xs text-[#ff7347]">{v.code}</span>
+                            <span className="text-xs font-semibold">{discountLabel}</span>
+                          </div>
+                          <p className="text-[11px] text-gray-400 mt-1">
+                            Đơn từ {(v.minOrderAmount || 0).toLocaleString()}đ · HSD: {expDate}
+                          </p>
+                          {!eligible && (
+                            <p className="text-[11px] text-amber-400 mt-0.5">
+                              Cần thêm {(v.minOrderAmount - subtotal).toLocaleString()}đ để dùng
+                            </p>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
             </section>
 

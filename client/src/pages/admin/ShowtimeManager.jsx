@@ -1,7 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../../services/axiosClient";
 
 const EMPTY = { movieId: "", roomId: "", date: "", time: "" };
+// các khung giờ cả ngày từ 00:00, mỗi suất cách nhau 1 tiếng 50 phút
+const QUICK_TIMES = [
+  "00:00",
+  "01:50",
+  "03:40",
+  "05:30",
+  "07:20",
+  "09:10",
+  "11:00",
+  "12:50",
+  "14:40",
+  "16:30",
+  "18:20",
+  "20:10",
+  "22:00",
+];
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString("vi-VN", {
@@ -17,6 +33,10 @@ export default function ShowtimeManager() {
   const [rooms, setRooms] = useState([]);
   const [showtimes, setShowtimes] = useState([]);
   const [form, setForm] = useState(EMPTY);
+  const [selectedTimes, setSelectedTimes] = useState([]);
+  const [filterDate, setFilterDate] = useState("");
+  const [filterRoom, setFilterRoom] = useState("");
+  const [filterMovie, setFilterMovie] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -44,21 +64,51 @@ export default function ShowtimeManager() {
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const toggleQuickTime = (t) => {
+    setSelectedTimes((prev) =>
+      prev.includes(t) ? prev.filter((item) => item !== t) : [...prev, t]
+    );
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setOk("");
-    setSaving(true);
-    try {
-      await api.post("/admin/showtimes", form);
-      setForm(EMPTY);
-      setOk("Đã tạo suất chiếu");
-      await loadShowtimes();
-    } catch (err) {
-      setError(err.response?.data?.message || "Tạo suất chiếu thất bại");
-    } finally {
-      setSaving(false);
+
+    const timesToCreate = selectedTimes.length > 0 ? selectedTimes : form.time ? [form.time] : [];
+    if (timesToCreate.length === 0) {
+      setError("Vui lòng nhập hoặc chọn ít nhất 1 khung giờ bắt đầu");
+      return;
     }
+
+    setSaving(true);
+    let createdCount = 0;
+    const failedMsgs = [];
+
+    for (const t of timesToCreate) {
+      try {
+        await api.post("/admin/showtimes", {
+          movieId: form.movieId,
+          roomId: form.roomId,
+          date: form.date,
+          time: t,
+        });
+        createdCount += 1;
+      } catch (err) {
+        failedMsgs.push(`${t}: ${err.response?.data?.message || "Thất bại"}`);
+      }
+    }
+
+    if (createdCount > 0) {
+      setOk(`Đã tạo thành công ${createdCount} suất chiếu`);
+      setForm((prev) => ({ ...prev, time: "" }));
+      setSelectedTimes([]);
+      await loadShowtimes();
+    }
+    if (failedMsgs.length > 0) {
+      setError(failedMsgs.join(" | "));
+    }
+    setSaving(false);
   };
 
   const onDelete = async (s) => {
@@ -73,6 +123,41 @@ export default function ShowtimeManager() {
       setError(err.response?.data?.message || "Xóa suất chiếu thất bại");
     }
   };
+
+  const dateOptions = useMemo(() => {
+    const set = new Set(showtimes.map((s) => fmtDate(s.start)));
+    return Array.from(set);
+  }, [showtimes]);
+
+  const filteredShowtimes = useMemo(() => {
+    return showtimes.filter((s) => {
+      if (filterDate && fmtDate(s.start) !== filterDate) return false;
+      if (filterRoom && s.roomName !== filterRoom) return false;
+      if (filterMovie && s.movieTitle !== filterMovie) return false;
+      return true;
+    });
+  }, [showtimes, filterDate, filterRoom, filterMovie]);
+
+  const groupedByDate = useMemo(() => {
+    const dateMap = new Map();
+    const sorted = [...filteredShowtimes].sort((a, b) => new Date(a.start) - new Date(b.start));
+
+    sorted.forEach((s) => {
+      const dateKey = fmtDate(s.start);
+      if (!dateMap.has(dateKey)) dateMap.set(dateKey, new Map());
+      const roomMap = dateMap.get(dateKey);
+      const roomKey = s.roomName || "Chưa rõ phòng";
+      if (!roomMap.has(roomKey)) roomMap.set(roomKey, []);
+      roomMap.get(roomKey).push(s);
+    });
+
+    return Array.from(dateMap.entries()).map(([date, roomMap]) => ({
+      date,
+      rooms: Array.from(roomMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b, "vi"))
+        .map(([roomName, items]) => ({ roomName, items })),
+    }));
+  }, [filteredShowtimes]);
 
   return (
     <>
@@ -108,11 +193,73 @@ export default function ShowtimeManager() {
           </div>
           <div className="ad-field">
             <label htmlFor="date">Ngày chiếu</label>
-            <input id="date" name="date" type="date" value={form.date} onChange={onChange} required />
+            <input
+              id="date"
+              name="date"
+              type="date"
+              value={form.date}
+              onChange={onChange}
+              onClick={(e) => e.target.showPicker?.()}
+              style={{ cursor: "pointer" }}
+              required
+            />
           </div>
           <div className="ad-field">
             <label htmlFor="time">Giờ bắt đầu</label>
-            <input id="time" name="time" type="time" value={form.time} onChange={onChange} required />
+            <input
+              id="time"
+              name="time"
+              type="time"
+              value={form.time}
+              onChange={onChange}
+              onClick={(e) => e.target.showPicker?.()}
+              style={{ cursor: "pointer" }}
+              required={selectedTimes.length === 0}
+            />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
+              {QUICK_TIMES.map((t) => {
+                const active = selectedTimes.includes(t);
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => toggleQuickTime(t)}
+                    style={{
+                      padding: "4px 10px",
+                      borderRadius: "999px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      border: active ? "1px solid #ff7347" : "1px solid var(--ad-line)",
+                      background: active ? "#ff7347" : "var(--ad-input)",
+                      color: active ? "#ffffff" : "inherit",
+                    }}
+                  >
+                    {active ? `✓ ${t}` : t}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedTimes(
+                    selectedTimes.length === QUICK_TIMES.length ? [] : [...QUICK_TIMES]
+                  )
+                }
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: "999px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  border: "1px dashed #ff7347",
+                  background: "transparent",
+                  color: "#ff7347",
+                }}
+              >
+                {selectedTimes.length === QUICK_TIMES.length ? "Bỏ chọn hết" : "Chọn cả ngày"}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -126,41 +273,136 @@ export default function ShowtimeManager() {
       <section className="ad-card">
         <div className="ad-card-head">
           <h2>Danh sách suất chiếu</h2>
-          <span className="ad-count">{showtimes.length} suất chiếu</span>
+          <span className="ad-count">{filteredShowtimes.length} suất chiếu</span>
         </div>
 
-        <table className="ad-table">
-          <thead>
-            <tr>
-              <th>Phim</th>
-              <th>Phòng chiếu</th>
-              <th>Ngày chiếu</th>
-              <th>Giờ bắt đầu</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading && (
-              <tr><td colSpan="5" className="ad-empty">Đang tải...</td></tr>
-            )}
-            {!loading && showtimes.length === 0 && (
-              <tr><td colSpan="5" className="ad-empty">Chưa có suất chiếu nào</td></tr>
-            )}
-            {showtimes.map((s) => (
-              <tr key={s.id}>
-                <td className="strong">{s.movieTitle}</td>
-                <td>{s.roomName}</td>
-                <td>{fmtDate(s.start)}</td>
-                <td className="is-lime">{fmtTime(s.start)}</td>
-                <td>
-                  <button type="button" className="ad-btn ad-btn--sm" onClick={() => onDelete(s)}>
-                    Xóa
-                  </button>
-                </td>
-              </tr>
+        {/* thanh lọc nhanh theo ngày, phòng và phim */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+            gap: "10px",
+            marginBottom: "16px",
+          }}
+        >
+          <div className="ad-field">
+            <select value={filterDate} onChange={(e) => setFilterDate(e.target.value)}>
+              <option value="">Tất cả ngày chiếu</option>
+              {dateOptions.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+          <div className="ad-field">
+            <select value={filterRoom} onChange={(e) => setFilterRoom(e.target.value)}>
+              <option value="">Tất cả phòng chiếu</option>
+              {rooms.map((r) => (
+                <option key={r.id} value={r.name}>{r.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="ad-field">
+            <select value={filterMovie} onChange={(e) => setFilterMovie(e.target.value)}>
+              <option value="">Tất cả phim</option>
+              {movies.map((m) => (
+                <option key={m.id} value={m.title}>{m.title}</option>
+              ))}
+            </select>
+          </div>
+          {(filterDate || filterRoom || filterMovie) && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilterDate("");
+                setFilterRoom("");
+                setFilterMovie("");
+              }}
+              style={{
+                padding: "8px 14px",
+                borderRadius: "10px",
+                border: "1px solid var(--ad-line)",
+                background: "var(--ad-input)",
+                color: "inherit",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Xóa bộ lọc
+            </button>
+          )}
+        </div>
+
+        {loading && <p className="ad-empty">Đang tải...</p>}
+        {!loading && filteredShowtimes.length === 0 && (
+          <p className="ad-empty">Không có suất chiếu nào phù hợp</p>
+        )}
+
+        {!loading && groupedByDate.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            {groupedByDate.map((day) => (
+              <div
+                key={day.date}
+                style={{
+                  border: "1px solid var(--ad-line)",
+                  borderRadius: "12px",
+                  padding: "16px",
+                  background: "var(--ad-input)",
+                }}
+              >
+                <h3 style={{ margin: "0 0 12px", fontSize: "15px", fontWeight: 700, color: "#ff7347" }}>
+                  Ngày {day.date}
+                </h3>
+
+                <table className="ad-table" style={{ tableLayout: "fixed", width: "100%" }}>
+                  <colgroup>
+                    <col style={{ width: "22%" }} />
+                    <col style={{ width: "14%" }} />
+                    <col style={{ width: "50%" }} />
+                    <col style={{ width: "14%" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Phòng chiếu</th>
+                      <th>Giờ chiếu</th>
+                      <th>Phim</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {day.rooms.map((room, roomIdx) =>
+                      room.items.map((s, idx) => (
+                        <tr
+                          key={s.id}
+                          style={
+                            idx === 0 && roomIdx > 0
+                              ? { borderTop: "2px solid var(--ad-line)" }
+                              : undefined
+                          }
+                        >
+                          <td className="strong">
+                            {room.roomName}
+                          </td>
+                          <td className="is-lime">{fmtTime(s.start)}</td>
+                          <td>{s.movieTitle}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn--sm"
+                              onClick={() => onDelete(s)}
+                            >
+                              Xóa
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+        )}
       </section>
     </>
   );
