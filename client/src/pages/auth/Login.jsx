@@ -22,7 +22,13 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login(form.identifier, form.password, form.remember);
-      navigate(/admin/i.test(user.role || "") ? "/admin" : "/");
+      const redirectPath = sessionStorage.getItem("bhc_redirect");
+      if (redirectPath) {
+        sessionStorage.removeItem("bhc_redirect");
+        navigate(redirectPath, { replace: true });
+      } else {
+        navigate(/admin/i.test(user.role || "") ? "/admin" : "/");
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Không kết nối được máy chủ");
     } finally {

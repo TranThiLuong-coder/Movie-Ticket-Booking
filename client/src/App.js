@@ -13,6 +13,7 @@ import RevenueStats from "./pages/admin/RevenueStats";
 import MovieManager from "./pages/admin/MovieManager";
 import ShowtimeManager from "./pages/admin/ShowtimeManager";
 import RoomManager from "./pages/admin/RoomManager";
+import VoucherManager from "./pages/admin/VoucherManager";
 import Navbar from "./components/common/Navbar";
 import SeatSelection from './pages/booking/SeatSelection';
 import Checkout from './pages/booking/Checkout';
@@ -52,6 +53,7 @@ function App() {
           <Route path="movies" element={<MovieManager />} />
           <Route path="showtimes" element={<ShowtimeManager />} />
           <Route path="rooms" element={<RoomManager />} />
+          <Route path="vouchers" element={<VoucherManager />} />
         </Route>
 
         <Route path="/booking/confirmation" element={<Confirmation />} />

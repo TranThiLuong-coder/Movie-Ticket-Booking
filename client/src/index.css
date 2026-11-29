@@ -26,6 +26,7 @@ html[data-theme="light"] :is(
   .bg-\[\#12181d\],
   .bg-\[\#12181d\]\/95,
   .bg-\[\#151c20\],
+  .bg-\[\#182026\],
   .bg-\[\#1a2226\],
   .bg-\[\#1c2429\],
   .bg-\[\#1f282d\],
@@ -132,8 +133,14 @@ html[data-theme="light"] .pf-page :is(h1, h2, h3, label, strong) {
   color: #1e293b;
 }
 
-html[data-theme="light"] .pf-page :is(input, .pf-btn-outline, .pf-edit) {
+html[data-theme="light"] .pf-page :is(.pf-btn-outline, .pf-edit) {
   color: #1e293b;
+}
+
+html[data-theme="light"] .pf-page input {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
 }
 
 /* gọn thanh sub-menu Admin để không lặp logo và nút tài khoản với Navbar chung */
@@ -181,6 +188,28 @@ html[data-theme="light"] .ad-page :is(h1, h2, h3, th, td, label, .ad-brand, .ad-
 
 html[data-theme="light"] .ad-page :is(input, select, textarea) {
   color: #1e293b;
+}
+
+/* style cho textarea trong form Admin đồng bộ với input/select */
+.ad-page .ad-field textarea {
+  width: 100%;
+  background: var(--ad-input);
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.ad-page input[type="date"],
+.ad-page input[type="time"] {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] .ad-page input[type="date"],
+html[data-theme="light"] .ad-page input[type="time"] {
+  color-scheme: light;
 }
 
 /* badge trạng thái phim đẹp ở cả giao diện tối và sáng */

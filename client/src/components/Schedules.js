@@ -174,11 +174,13 @@ const Schedules = () => {
                 <div className="mt-4 flex flex-col gap-6 sm:flex-row">
                     {/* Poster + Link Trailer */}
                     <div className="w-36 shrink-0">
-                    <img
-                        src={movie.poster}
-                        alt={movie.title}
-                        className="aspect-[2/3] w-full rounded-lg object-cover"
-                    />
+                    <Link to={`/movies/${movie._id}`} className="block overflow-hidden rounded-lg">
+                        <img
+                            src={movie.poster}
+                            alt={movie.title}
+                            className="aspect-[2/3] w-full rounded-lg object-cover transition duration-200 hover:scale-105"
+                        />
+                    </Link>
                     {movie.trailer && (
                         <a
                         href={movie.trailer}
