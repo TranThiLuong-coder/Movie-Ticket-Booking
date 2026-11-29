@@ -39,10 +39,10 @@ export default function RevenueStats() {
 
   return (
     <>
-      <h1 className="ad-title">Thống kê doanh thu</h1>
-      <p className="ad-sub">Theo dõi doanh thu và hiệu quả kinh doanh hệ thống</p>
+      <h1 className="adm-title">Thống kê doanh thu</h1>
+      <p className="adm-sub">Theo dõi doanh thu và hiệu quả kinh doanh hệ thống</p>
 
-      {error && <p className="ad-alert ad-alert--error">{error}</p>}
+      {error && <p className="adm-alert ad-alert--error">{error}</p>}
 
       {/* thẻ tổng quan doanh thu gọn nhẹ */}
       <div
@@ -53,46 +53,46 @@ export default function RevenueStats() {
           marginBottom: "16px",
         }}
       >
-        <div className="ad-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
-          <p className="ad-note" style={{ margin: 0, fontSize: "11px" }}>TỔNG DOANH THU</p>
+        <div className="adm-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
+          <p className="adm-note" style={{ margin: 0, fontSize: "11px" }}>TỔNG DOANH THU</p>
           <p style={{ margin: "2px 0 0", fontSize: "18px", fontWeight: 800, color: "#ff7347" }}>
             {totalRevenue.toLocaleString("vi-VN")} đ
           </p>
         </div>
-        <div className="ad-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
-          <p className="ad-note" style={{ margin: 0, fontSize: "11px" }}>TỔNG VÉ ĐÃ BÁN</p>
+        <div className="adm-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
+          <p className="adm-note" style={{ margin: 0, fontSize: "11px" }}>TỔNG VÉ ĐÃ BÁN</p>
           <p style={{ margin: "2px 0 0", fontSize: "18px", fontWeight: 800 }}>
             {totalTickets.toLocaleString("vi-VN")} vé
           </p>
         </div>
-        <div className="ad-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
-          <p className="ad-note" style={{ margin: 0, fontSize: "11px" }}>PHIM CÓ DOANH THU</p>
+        <div className="adm-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
+          <p className="adm-note" style={{ margin: 0, fontSize: "11px" }}>PHIM CÓ DOANH THU</p>
           <p style={{ margin: "2px 0 0", fontSize: "18px", fontWeight: 800 }}>
             {byMovie.length} phim
           </p>
         </div>
       </div>
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <div>
             <h2>Doanh thu theo phim</h2>
-            <p className="ad-note" style={{ margin: "4px 0 0" }}>So sánh doanh thu vé • Đơn vị: triệu đồng</p>
+            <p className="adm-note" style={{ margin: "4px 0 0" }}>So sánh doanh thu vé • Đơn vị: triệu đồng</p>
           </div>
-          <span className="ad-tag">{tag}</span>
+          <span className="adm-tag">{tag}</span>
         </div>
 
         {loading ? (
-          <p className="ad-empty">Đang tải...</p>
+          <p className="adm-empty">Đang tải...</p>
         ) : (
-          <div className="ad-chart">
+          <div className="adm-chart">
             {byMovie.map((m) => (
-              <div className="ad-bar-row" key={m.title}>
-                <span className="ad-bar-label">{m.title}</span>
-                <div className="ad-bar-track">
-                  <div className="ad-bar-wrap" style={{ width: `${(m.revenue / max) * 80}%` }}>
-                    <div className="ad-bar" style={{ width: "100%" }} />
-                    <span className="ad-bar-value" style={{ left: "100%" }}>{toMillion(m.revenue)}</span>
+              <div className="adm-bar-row" key={m.title}>
+                <span className="adm-bar-label">{m.title}</span>
+                <div className="adm-bar-track">
+                  <div className="adm-bar-wrap" style={{ width: `${(m.revenue / max) * 80}%` }}>
+                    <div className="adm-bar" style={{ width: "100%" }} />
+                    <span className="adm-bar-value" style={{ left: "100%" }}>{toMillion(m.revenue)}</span>
                   </div>
                 </div>
               </div>
@@ -100,20 +100,20 @@ export default function RevenueStats() {
           </div>
         )}
         {isDemo && (
-          <p className="ad-note">Số liệu mẫu dùng để minh họa bố cục, chưa phải doanh thu thực tế.</p>
+          <p className="adm-note">Số liệu mẫu dùng để minh họa bố cục, chưa phải doanh thu thực tế.</p>
         )}
       </section>
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <div>
             <h2>Doanh thu theo ngày</h2>
-            <p className="ad-note" style={{ margin: "4px 0 0" }}>So sánh doanh thu vé • Đơn vị: triệu đồng</p>
+            <p className="adm-note" style={{ margin: "4px 0 0" }}>So sánh doanh thu vé • Đơn vị: triệu đồng</p>
           </div>
-          <span className="ad-tag">{tag}</span>
+          <span className="adm-tag">{tag}</span>
         </div>
 
-        <table className="ad-table">
+        <table className="adm-table">
           <thead>
             <tr>
               <th>Ngày chiếu</th>
@@ -132,7 +132,7 @@ export default function RevenueStats() {
           </tbody>
         </table>
         {isDemo && (
-          <p className="ad-note">Số liệu mẫu dùng để minh họa bố cục, chưa phải doanh thu thực tế.</p>
+          <p className="adm-note">Số liệu mẫu dùng để minh họa bố cục, chưa phải doanh thu thực tế.</p>
         )}
       </section>
     </>

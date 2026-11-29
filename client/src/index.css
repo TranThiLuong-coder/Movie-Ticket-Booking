@@ -150,66 +150,66 @@ html[data-theme="light"] .pf-page input {
 }
 
 /* gọn thanh sub-menu Admin để không lặp logo và nút tài khoản với Navbar chung */
-.ad-page .ad-header {
+.adm-page .adm-header {
   display: flex !important;
   position: sticky;
   top: 64px;
   z-index: 30;
-  background: var(--ad-bg);
+  background: var(--adm-bg);
   justify-content: center;
   padding: 6px 16px;
 }
 
-.ad-page .ad-main {
+.adm-page .adm-main {
   display: block !important;
 }
 
-.ad-page .ad-footer {
+.adm-page .adm-footer {
   display: block !important;
 }
 
-.ad-page .ad-nav-link {
+.adm-page .adm-nav-link {
   font-size: 13px;
   padding: 4px 10px;
 }
 
-.ad-page .ad-header .ad-brand,
-.ad-page .ad-header .ad-admin-btn {
+.adm-page .adm-header .adm-brand,
+.adm-page .adm-header .adm-admin-btn {
   display: none;
 }
 
 /* giao diện sáng cho các trang Admin dùng Admin.css */
-html[data-theme="light"] .ad-page {
-  --ad-bg: #eaedf2;
-  --ad-card: #ffffff;
-  --ad-input: #f8fafc;
-  --ad-line: #dbe2ea;
-  --ad-muted: #64748b;
-  --ad-lime: #16a34a;
+html[data-theme="light"] .adm-page {
+  --adm-bg: #eaedf2;
+  --adm-card: #ffffff;
+  --adm-input: #f8fafc;
+  --adm-line: #dbe2ea;
+  --adm-muted: #64748b;
+  --adm-lime: #16a34a;
   color: #1e293b;
 }
 
-html[data-theme="light"] .ad-page .ad-nav-link {
+html[data-theme="light"] .adm-page .adm-nav-link {
   color: #334155;
 }
 
-html[data-theme="light"] .ad-page .ad-nav-link.is-active {
+html[data-theme="light"] .adm-page .adm-nav-link.is-active {
   color: #16a34a;
 }
 
-html[data-theme="light"] .ad-page :is(h1, h2, h3, th, td, label, .ad-brand, .ad-title) {
+html[data-theme="light"] .adm-page :is(h1, h2, h3, th, td, label, .adm-brand, .adm-title) {
   color: #1e293b;
 }
 
-html[data-theme="light"] .ad-page :is(input, select, textarea) {
+html[data-theme="light"] .adm-page :is(input, select, textarea) {
   color: #1e293b;
 }
 
 /* style cho textarea trong form Admin đồng bộ với input/select */
-.ad-page .ad-field textarea {
+.adm-page .adm-field textarea {
   width: 100%;
-  background: var(--ad-input);
-  border: 1px solid var(--ad-line);
+  background: var(--adm-input);
+  border: 1px solid var(--adm-line);
   border-radius: 10px;
   padding: 10px 14px;
   color: inherit;
@@ -217,36 +217,36 @@ html[data-theme="light"] .ad-page :is(input, select, textarea) {
   resize: vertical;
 }
 
-.ad-page input[type="date"],
-.ad-page input[type="time"] {
+.adm-page input[type="date"],
+.adm-page input[type="time"] {
   color-scheme: dark;
 }
 
-html[data-theme="light"] .ad-page input[type="date"],
-html[data-theme="light"] .ad-page input[type="time"] {
+html[data-theme="light"] .adm-page input[type="date"],
+html[data-theme="light"] .adm-page input[type="time"] {
   color-scheme: light;
 }
 
 /* badge trạng thái phim đẹp ở cả giao diện tối và sáng */
-.ad-page .ad-badge--now {
+.adm-page .adm-badge--now {
   background: rgba(34, 197, 94, 0.16);
   color: #4ade80;
   border: 1px solid rgba(34, 197, 94, 0.35);
 }
 
-.ad-page .ad-badge--soon {
+.adm-page .adm-badge--soon {
   background: rgba(59, 130, 246, 0.16);
   color: #60a5fa;
   border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
-html[data-theme="light"] .ad-page .ad-badge--now {
+html[data-theme="light"] .adm-page .adm-badge--now {
   background: #dcfce7;
   color: #15803d;
   border: 1px solid #bbf7d0;
 }
 
-html[data-theme="light"] .ad-page .ad-badge--soon {
+html[data-theme="light"] .adm-page .adm-badge--soon {
   background: #dbeafe;
   color: #1d4ed8;
   border: 1px solid #bfdbfe;

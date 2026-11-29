@@ -44,19 +44,19 @@ export default function RoomManager() {
 
   return (
     <>
-      <h1 className="ad-title">Quản lý rạp</h1>
-      <p className="ad-sub">Thêm mới và quản lý danh sách phòng chiếu của rạp.</p>
+      <h1 className="adm-title">Quản lý rạp</h1>
+      <p className="adm-sub">Thêm mới và quản lý danh sách phòng chiếu của rạp.</p>
 
-      {msg.text && <p className={`ad-alert ad-alert--${msg.type}`}>{msg.text}</p>}
+      {msg.text && <p className={`adm-alert ad-alert--${msg.type}`}>{msg.text}</p>}
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <h2>Thêm phòng chiếu</h2>
         </div>
 
         <form onSubmit={onSubmit}>
-          <div className="ad-form-grid ad-form-grid--2">
-            <div className="ad-field">
+          <div className="adm-form-grid ad-form-grid--2">
+            <div className="adm-field">
               <label htmlFor="room-name">Tên phòng</label>
               <input
                 id="room-name"
@@ -69,7 +69,7 @@ export default function RoomManager() {
               />
             </div>
 
-            <div className="ad-field">
+            <div className="adm-field">
               <label htmlFor="room-vip">Hàng VIP (cách nhau dấu phẩy)</label>
               <input
                 id="room-vip"
@@ -81,7 +81,7 @@ export default function RoomManager() {
               />
             </div>
 
-            <div className="ad-field">
+            <div className="adm-field">
               <label htmlFor="room-rows">Số hàng ghế (1 - 12)</label>
               <input
                 id="room-rows"
@@ -95,7 +95,7 @@ export default function RoomManager() {
               />
             </div>
 
-            <div className="ad-field">
+            <div className="adm-field">
               <label htmlFor="room-cols">Ghế mỗi hàng (4 - 14)</label>
               <input
                 id="room-cols"
@@ -110,21 +110,21 @@ export default function RoomManager() {
             </div>
           </div>
 
-          <div className="ad-form-actions">
-            <button type="submit" className="ad-submit" disabled={submitting}>
+          <div className="adm-form-actions">
+            <button type="submit" className="adm-submit" disabled={submitting}>
               {submitting ? "Đang tạo..." : "Thêm phòng"}
             </button>
           </div>
         </form>
       </section>
 
-      <section className="ad-card">
-        <div className="ad-card-head">
+      <section className="adm-card">
+        <div className="adm-card-head">
           <h2>Danh sách phòng chiếu</h2>
-          <span className="ad-count">{rooms.length} phòng</span>
+          <span className="adm-count">{rooms.length} phòng</span>
         </div>
 
-        <table className="ad-table">
+        <table className="adm-table">
           <thead>
             <tr>
               <th>Tên phòng</th>
@@ -136,10 +136,10 @@ export default function RoomManager() {
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan="5" className="ad-empty">Đang tải...</td></tr>
+              <tr><td colSpan="5" className="adm-empty">Đang tải...</td></tr>
             )}
             {!loading && rooms.length === 0 && (
-              <tr><td colSpan="5" className="ad-empty">Chưa có phòng chiếu nào</td></tr>
+              <tr><td colSpan="5" className="adm-empty">Chưa có phòng chiếu nào</td></tr>
             )}
             {rooms.map((r) => (
               <tr key={r.id}>

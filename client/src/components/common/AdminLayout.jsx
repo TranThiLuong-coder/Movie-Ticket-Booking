@@ -21,17 +21,17 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="ad-page">
-      <header className="ad-header">
-        <Link to="/admin" className="ad-brand">BHC.CINE</Link>
+    <div className="adm-page">
+      <header className="adm-header">
+        <Link to="/admin" className="adm-brand">BHC.CINE</Link>
 
-        <nav className="ad-nav">
+        <nav className="adm-nav">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               end={n.end}
-              className={({ isActive }) => `ad-nav-link ${isActive ? "is-active" : ""}`}
+              className={({ isActive }) => `adm-nav-link ${isActive ? "is-active" : ""}`}
             >
               {n.label}
             </NavLink>
@@ -40,7 +40,7 @@ export default function AdminLayout() {
 
         <AccountMenu
           label="Admin"
-          className="ad-admin-btn"
+          className="adm-admin-btn"
           items={[
             { label: "Về trang chủ", to: "/" },
             { label: "Đăng xuất", onClick: onLogout, danger: true },
@@ -48,11 +48,11 @@ export default function AdminLayout() {
         />
       </header>
 
-      <main className="ad-main">
+      <main className="adm-main">
         <Outlet />
       </main>
 
-      <footer className="ad-footer">© 2026 BHC Cinema. Thiết kế ý tưởng.</footer>
+      <footer className="adm-footer">© 2026 BHC Cinema. Thiết kế ý tưởng.</footer>
     </div>
   );
 }
