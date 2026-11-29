@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 /* hỗ trợ giao diện sáng toàn trang khi bật light mode từ ThemeContext */
 html[data-theme="light"] body {
   background-color: #eaedf2;

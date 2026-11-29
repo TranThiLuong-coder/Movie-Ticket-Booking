@@ -44,7 +44,7 @@ const SeatMap = ({ seats = [], prices = {} }) => {
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-auto pb-2">
       {/* chú thích màu ghế */}
       <div className="flex flex-wrap gap-3 mb-5 text-xs text-gray-400">
         {[
