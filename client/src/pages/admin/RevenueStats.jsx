@@ -34,6 +34,8 @@ export default function RevenueStats() {
   const byDay = isDemo ? DEMO_DAYS : data.byDay;
   const max = Math.max(...byMovie.map((m) => m.revenue), 1);
   const tag = isDemo ? "Dữ liệu minh họa" : "Dữ liệu thực";
+  const totalRevenue = byMovie.reduce((sum, m) => sum + (Number(m.revenue) || 0), 0);
+  const totalTickets = byDay.reduce((sum, d) => sum + (Number(d.tickets) || 0), 0);
 
   return (
     <>
@@ -41,6 +43,35 @@ export default function RevenueStats() {
       <p className="ad-sub">Theo dõi doanh thu và hiệu quả kinh doanh hệ thống</p>
 
       {error && <p className="ad-alert ad-alert--error">{error}</p>}
+
+      {/* thẻ tổng quan doanh thu gọn nhẹ */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+          gap: "12px",
+          marginBottom: "16px",
+        }}
+      >
+        <div className="ad-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
+          <p className="ad-note" style={{ margin: 0, fontSize: "11px" }}>TỔNG DOANH THU</p>
+          <p style={{ margin: "2px 0 0", fontSize: "18px", fontWeight: 800, color: "#ff7347" }}>
+            {totalRevenue.toLocaleString("vi-VN")} đ
+          </p>
+        </div>
+        <div className="ad-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
+          <p className="ad-note" style={{ margin: 0, fontSize: "11px" }}>TỔNG VÉ ĐÃ BÁN</p>
+          <p style={{ margin: "2px 0 0", fontSize: "18px", fontWeight: 800 }}>
+            {totalTickets.toLocaleString("vi-VN")} vé
+          </p>
+        </div>
+        <div className="ad-card" style={{ marginBottom: 0, padding: "10px 16px" }}>
+          <p className="ad-note" style={{ margin: 0, fontSize: "11px" }}>PHIM CÓ DOANH THU</p>
+          <p style={{ margin: "2px 0 0", fontSize: "18px", fontWeight: 800 }}>
+            {byMovie.length} phim
+          </p>
+        </div>
+      </div>
 
       <section className="ad-card">
         <div className="ad-card-head">

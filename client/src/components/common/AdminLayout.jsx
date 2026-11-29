@@ -8,6 +8,7 @@ const NAV = [
   { to: "/admin/movies", label: "Quản lý phim" },
   { to: "/admin/showtimes", label: "Quản lý suất chiếu" },
   { to: "/admin/rooms", label: "Quản lý rạp" },
+  { to: "/admin/vouchers", label: "Quản lý voucher" },
 ];
 
 export default function AdminLayout() {

@@ -9,7 +9,17 @@ const STATUS = [
   { value: "NOW_SHOWING", label: "Đang chiếu" },
   { value: "COMING_SOON", label: "Sắp chiếu" },
 ];
-const EMPTY = { title: "", genre: "", duration: "", status: "", releaseDate: "" };
+const EMPTY = {
+  title: "",
+  genres: [],
+  duration: "",
+  status: "",
+  releaseDate: "",
+  ageRating: "P",
+  poster: "",
+  trailer: "",
+  description: "",
+};
 
 const badge = (status) => {
   if (status === "NOW_SHOWING") return <span className="ad-badge ad-badge--now">Đang chiếu</span>;
@@ -41,10 +51,23 @@ export default function MovieManager() {
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const toggleGenre = (g) => {
+    setForm((prev) => ({
+      ...prev,
+      genres: prev.genres.includes(g)
+        ? prev.genres.filter((item) => item !== g)
+        : [...prev.genres, g],
+    }));
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setOk("");
+    if (form.genres.length === 0) {
+      setError("Vui lòng chọn ít nhất 1 thể loại");
+      return;
+    }
     setSaving(true);
     try {
       await api.post("/admin/movies", form);
@@ -89,14 +112,33 @@ export default function MovieManager() {
             <label htmlFor="title">Tên phim</label>
             <input id="title" name="title" value={form.title} onChange={onChange} placeholder="Nhập tên phim" required />
           </div>
-          <div className="ad-field">
-            <label htmlFor="genre">Thể loại</label>
-            <select id="genre" name="genre" value={form.genre} onChange={onChange} required>
-              <option value="">Chọn thể loại</option>
-              {GENRES.map((g) => (
-                <option key={g} value={g}>{g}</option>
-              ))}
-            </select>
+          <div className="ad-field" style={{ gridColumn: "1 / -1" }}>
+            <label>Thể loại (chọn 1 hoặc nhiều)</label>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "4px" }}>
+              {GENRES.map((g) => {
+                const selected = form.genres.includes(g);
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => toggleGenre(g)}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "999px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      border: selected ? "1px solid #ff7347" : "1px solid var(--ad-line)",
+                      background: selected ? "#ff7347" : "var(--ad-input)",
+                      color: selected ? "#ffffff" : "inherit",
+                      transition: "0.15s",
+                    }}
+                  >
+                    {selected ? `✓ ${g}` : g}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="ad-field">
             <label htmlFor="duration">Thời lượng</label>
@@ -114,6 +156,34 @@ export default function MovieManager() {
           <div className="ad-field">
             <label htmlFor="releaseDate">Ngày khởi chiếu</label>
             <input id="releaseDate" name="releaseDate" type="date" value={form.releaseDate} onChange={onChange} required />
+          </div>
+          <div className="ad-field">
+            <label htmlFor="ageRating">Giới hạn tuổi</label>
+            <select id="ageRating" name="ageRating" value={form.ageRating} onChange={onChange}>
+              <option value="P">P - Mọi lứa tuổi</option>
+              <option value="T13">T13</option>
+              <option value="T16">T16</option>
+              <option value="T18">T18</option>
+            </select>
+          </div>
+          <div className="ad-field">
+            <label htmlFor="poster">Link ảnh Poster</label>
+            <input id="poster" name="poster" value={form.poster} onChange={onChange} placeholder="https://..." />
+          </div>
+          <div className="ad-field">
+            <label htmlFor="trailer">Link Trailer YouTube</label>
+            <input id="trailer" name="trailer" value={form.trailer} onChange={onChange} placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+          <div className="ad-field" style={{ gridColumn: "1 / -1" }}>
+            <label htmlFor="description">Mô tả phim</label>
+            <textarea
+              id="description"
+              name="description"
+              rows="2"
+              value={form.description}
+              onChange={onChange}
+              placeholder="Nhập tóm tắt nội dung phim..."
+            />
           </div>
         </div>
 
