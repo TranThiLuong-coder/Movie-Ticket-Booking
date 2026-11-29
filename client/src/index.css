@@ -151,6 +151,7 @@ html[data-theme="light"] .pf-page input {
 
 /* gọn thanh sub-menu Admin để không lặp logo và nút tài khoản với Navbar chung */
 .ad-page .ad-header {
+  display: flex !important;
   position: sticky;
   top: 64px;
   z-index: 30;
@@ -159,13 +160,21 @@ html[data-theme="light"] .pf-page input {
   padding: 6px 16px;
 }
 
+.ad-page .ad-main {
+  display: block !important;
+}
+
+.ad-page .ad-footer {
+  display: block !important;
+}
+
 .ad-page .ad-nav-link {
   font-size: 13px;
   padding: 4px 10px;
 }
 
 .ad-page .ad-header .ad-brand,
-.ad-page .ad-header > *:last-child {
+.ad-page .ad-header .ad-admin-btn {
   display: none;
 }
 
