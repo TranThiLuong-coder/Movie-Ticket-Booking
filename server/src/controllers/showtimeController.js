@@ -22,7 +22,7 @@ const getShowtimes = async (req, res) => {
 
         const showtimes = await Showtime.find(filter)
         .populate('movieId', 'title poster genres duration ageRating')
-        .populate('roomId', 'name')
+        .populate("roomId", "name rowsCount seatsPerRow")
         .sort({ startTime: 1 });
 
         res.status(200).json(showtimes);
@@ -40,7 +40,7 @@ const getShowtimes = async (req, res) => {
 
         const showtime = await Showtime.findById(id)
         .populate('movieId', 'title posterUrl duration')
-        .populate('roomId');
+        .populate("roomId", "name rowsCount seatsPerRow")
 
         if (!showtime) {
         return res.status(404).json({ message: 'Không tìm thấy suất chiếu' });

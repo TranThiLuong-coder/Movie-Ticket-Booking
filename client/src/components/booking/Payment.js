@@ -8,7 +8,6 @@ const PAYMENT_OPTIONS = [
   { id: 'ATM', name: 'Thẻ ATM / Nội địa', desc: 'Xác nhận giả lập qua cổng nội địa' },
 ];
 
-// component chọn phương thức thanh toán và hiển thị mã QR giả lập
 const Payment = ({ paymentMethod, onChangeMethod, amount, showtimeId }) => {
   const { isDark } = useTheme() || { isDark: true };
   const qrValue = `BHC-PAY|${showtimeId}|${paymentMethod}|${amount}`;

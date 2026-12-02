@@ -55,18 +55,18 @@ const MovieDetail = () => {
             setError(err?.response?.data?.message || err.message || 'Lỗi tải chi tiết phim');
             }
         } finally {
-            if (isMounted) {
-            setLoading(false);
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
-        }
         };
 
         if (id) {
-        fetchMovieData();
+            fetchMovieData();
         }
 
         return () => {
-        isMounted = false;
+            isMounted = false;
         };
     }, [id]);
 
@@ -87,7 +87,7 @@ const MovieDetail = () => {
             onClick={() => navigate('/')}
             className="px-4 py-2 bg-[#f9734b] hover:bg-[#e55e36] rounded-lg font-bold text-sm"
             >
-            Quay lại trang chủ
+                Quay lại trang chủ
             </button>
         </div>
         );
@@ -103,9 +103,9 @@ const MovieDetail = () => {
         <div className="min-h-screen bg-[#0e1316] text-white py-8 px-4">
         <div className="max-w-5xl mx-auto">
             <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="mb-6 text-sm text-gray-400 hover:text-[#f9734b] transition-colors"
+                type="button"
+                onClick={() => navigate(-1)}
+                className="mb-6 text-sm text-gray-400 hover:text-[#f9734b] transition-colors"
             >
             ← Quay lại
             </button>
