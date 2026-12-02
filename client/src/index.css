@@ -146,7 +146,6 @@ html[data-theme="light"] .pf-page input {
 }
 
 
-.ad-page .ad-header {
 .adm-page .adm-header {
   display: flex !important;
   position: sticky;
@@ -183,7 +182,8 @@ html[data-theme="light"] .ad-page {
   --ad-line: #dbe2ea;
   --ad-muted: #64748b;
   --ad-lime: #16a34a;
-=======
+}
+
 /* giao diện sáng cho các trang Admin dùng Admin.css */
 html[data-theme="light"] .adm-page {
   --adm-bg: #eaedf2;

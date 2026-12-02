@@ -210,30 +210,33 @@ const Schedules = () => {
                     </p>
                     <div className="flex flex-wrap gap-3">
                         {items.map((st) => {
-                        const totalSeats = st.roomId?.seats?.length || 40;
-                        const bookedCount = st.bookedSeats?.length || 0;
-                        const available = Math.max(totalSeats - bookedCount, 0);
+                            const totalSeats =
+                                st.roomId?.rowsCount && st.roomId?.seatsPerRow
+                                    ? st.roomId.rowsCount * st.roomId.seatsPerRow
+                                    : st.roomId?.seats?.length || 80;
+                            const bookedCount = st.bookedSeats?.length || 0;
+                            const available = Math.max(totalSeats - bookedCount, 0);
 
-                        return (
-                            <button
-                                key={st._id}
-                                type="button"
-                                onClick={() => navigate(`/booking/${st._id}`)}
-                                className="group flex min-w-[110px] flex-col items-center rounded-lg border border-white/10 bg-[#232b30] px-4 py-2.5 transition hover:border-[#ff7347] hover:bg-[#ff7347]/15"
-                            >
-                            <span className="text-sm font-bold text-white group-hover:text-[#ff7347]">
-                                {formatTime(st.startTime)}
-                            </span>
-                            <span className="mt-0.5 text-[11px] text-slate-400">
-                                Còn {available}/{totalSeats} ghế
-                            </span>
-                            {st.roomId?.name && (
-                                <span className="mt-0.5 text-[10px] text-slate-500">
-                                {st.roomId.name}
+                            return (
+                                <button
+                                    key={st._id}
+                                    type="button"
+                                    onClick={() => navigate(`/booking/${st._id}`)}
+                                    className="group flex min-w-[110px] flex-col items-center rounded-lg border border-white/10 bg-[#232b30] px-4 py-2.5 transition hover:border-[#ff7347] hover:bg-[#ff7347]/15"
+                                >
+                                <span className="text-sm font-bold text-white group-hover:text-[#ff7347]">
+                                    {formatTime(st.startTime)}
                                 </span>
-                            )}
-                            </button>
-                        );
+                                <span className="mt-0.5 text-[11px] text-slate-400">
+                                    Còn {available}/{totalSeats} ghế
+                                </span>
+                                {st.roomId?.name && (
+                                    <span className="mt-0.5 text-[10px] text-slate-500">
+                                    {st.roomId.name}
+                                    </span>
+                                )}
+                                </button>
+                            );
                         })}
                     </div>
                     </div>
