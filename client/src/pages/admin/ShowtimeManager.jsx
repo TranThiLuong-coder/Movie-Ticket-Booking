@@ -151,12 +151,14 @@ export default function ShowtimeManager() {
       roomMap.get(roomKey).push(s);
     });
 
-    return Array.from(dateMap.entries()).map(([date, roomMap]) => ({
-      date,
-      rooms: Array.from(roomMap.entries())
-        .sort(([a], [b]) => a.localeCompare(b, "vi"))
-        .map(([roomName, items]) => ({ roomName, items })),
-    }));
+    return Array.from(dateMap.entries())
+      .map(([date, roomMap]) => ({
+        date,
+        rooms: Array.from(roomMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b, "vi"))
+          .map(([roomName, items]) => ({ roomName, items })),
+      }))
+      .reverse();
   }, [filteredShowtimes]);
 
   return (
