@@ -23,6 +23,8 @@ const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString("vi-VN", {
     day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
   });
+const fmtIsoDate = (iso) =>
+  new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 const fmtTime = (iso) =>
   new Date(iso).toLocaleTimeString("vi-VN", {
     hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh",
@@ -51,8 +53,8 @@ export default function ShowtimeManager() {
     (async () => {
       try {
         const [m, r] = await Promise.all([api.get("/admin/movies"), api.get("/admin/rooms")]);
-        setMovies(m.data.movies);
-        setRooms(r.data.rooms);
+        setMovies([...m.data.movies].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi")));
+        setRooms([...r.data.rooms].sort((a, b) => (a.name || "").localeCompare(b.name || "", "vi")));
         await loadShowtimes();
       } catch (err) {
         setError(err.response?.data?.message || "Không tải được dữ liệu suất chiếu");
@@ -124,14 +126,9 @@ export default function ShowtimeManager() {
     }
   };
 
-  const dateOptions = useMemo(() => {
-    const set = new Set(showtimes.map((s) => fmtDate(s.start)));
-    return Array.from(set);
-  }, [showtimes]);
-
   const filteredShowtimes = useMemo(() => {
     return showtimes.filter((s) => {
-      if (filterDate && fmtDate(s.start) !== filterDate) return false;
+      if (filterDate && fmtIsoDate(s.start) !== filterDate) return false;
       if (filterRoom && s.roomName !== filterRoom) return false;
       if (filterMovie && s.movieTitle !== filterMovie) return false;
       return true;
@@ -143,22 +140,24 @@ export default function ShowtimeManager() {
     const sorted = [...filteredShowtimes].sort((a, b) => new Date(a.start) - new Date(b.start));
 
     sorted.forEach((s) => {
-      const dateKey = fmtDate(s.start);
-      if (!dateMap.has(dateKey)) dateMap.set(dateKey, new Map());
-      const roomMap = dateMap.get(dateKey);
+      const isoKey = fmtIsoDate(s.start);
+      if (!dateMap.has(isoKey)) {
+        dateMap.set(isoKey, { date: fmtDate(s.start), roomMap: new Map() });
+      }
+      const { roomMap } = dateMap.get(isoKey);
       const roomKey = s.roomName || "Chưa rõ phòng";
       if (!roomMap.has(roomKey)) roomMap.set(roomKey, []);
       roomMap.get(roomKey).push(s);
     });
 
     return Array.from(dateMap.entries())
-      .map(([date, roomMap]) => ({
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([, { date, roomMap }]) => ({
         date,
         rooms: Array.from(roomMap.entries())
           .sort(([a], [b]) => a.localeCompare(b, "vi"))
           .map(([roomName, items]) => ({ roomName, items })),
-      }))
-      .reverse();
+      }));
   }, [filteredShowtimes]);
 
   return (
@@ -287,13 +286,24 @@ export default function ShowtimeManager() {
             marginBottom: "16px",
           }}
         >
-          <div className="adm-field">
-            <select value={filterDate} onChange={(e) => setFilterDate(e.target.value)}>
-              <option value="">Tất cả ngày chiếu</option>
-              {dateOptions.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
+          <div className="adm-field" style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            <input
+              type="date"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              title="Lọc theo ngày chiếu"
+              style={{ flex: 1 }}
+            />
+            {filterDate && (
+              <button
+                type="button"
+                className="adm-btn-outline"
+                onClick={() => setFilterDate("")}
+                style={{ padding: "8px 10px", fontSize: "12px", whiteSpace: "nowrap" }}
+              >
+                Tất cả ngày
+              </button>
+            )}
           </div>
           <div className="adm-field">
             <select value={filterRoom} onChange={(e) => setFilterRoom(e.target.value)}>
