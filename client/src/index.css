@@ -14,7 +14,6 @@ html[data-theme="light"] body {
   color: #1e293b;
 }
 
-/* nền chính của các trang */
 html[data-theme="light"] :is(
   .bg-\[\#0e1316\],
   .bg-\[\#0f1417\],
@@ -27,7 +26,6 @@ html[data-theme="light"] :is(
   color: #1e293b !important;
 }
 
-/* nền các card, navbar, nút phụ */
 html[data-theme="light"] :is(
   .bg-\[\#12181d\],
   .bg-\[\#12181d\]\/95,
@@ -47,13 +45,11 @@ html[data-theme="light"] :is(
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
-/* dải tiêu đề và badge mờ */
 html[data-theme="light"] :is(.bg-\[\#2a2f32\], .bg-white\/10, .bg-white\/15) {
   background-color: #e2e8f0 !important;
   color: #1e293b !important;
 }
 
-/* chữ sáng chuyển thành chữ tối để dễ đọc trên nền trắng */
 html[data-theme="light"] :is(
   .text-white,
   .text-slate-100,
@@ -73,7 +69,6 @@ html[data-theme="light"] :is(.border-gray-800, .border-\[\#26313a\], .border-whi
   border-color: #cbd5e1 !important;
 }
 
-/* giữ nguyên chữ trắng trên các nút cam / đỏ / xanh nổi bật */
 html[data-theme="light"] :is(
   .bg-\[\#ff7347\],
   .bg-\[\#f9734b\],
@@ -93,16 +88,17 @@ html[data-theme="light"] :is(
   .bg-red-600,
   .bg-green-600,
   .bg-emerald-600
-) * {
+) 
+* {
   color: #ffffff !important;
 }
 
-/* nút bị disabled giữ chữ xám dễ đọc */
+
 html[data-theme="light"] button:disabled {
   color: #9ca3af !important;
 }
 
-/* giao diện sáng cho các trang Auth (Login, Register, Profile) dùng Auth.css */
+/* giao diện sáng cho các trang Auth (Login, Register, Profile) */
 html[data-theme="light"] .auth-page {
   --bhc-bg: #eaedf2;
   --bhc-card: #ffffff;
@@ -120,13 +116,13 @@ html[data-theme="light"] .auth-page input {
   color: #1e293b;
 }
 
-/* ẩn header phụ trong AuthLayout để không bị trùng với Navbar chung */
+
 .auth-page .auth-header,
 .pf-page .uh {
   display: none;
 }
 
-/* giao diện sáng cho trang Profile dùng Profile.css */
+/* giao diện sáng */
 html[data-theme="light"] .pf-page {
   --pf-bg: #eaedf2;
   --pf-card: #ffffff;
@@ -149,7 +145,7 @@ html[data-theme="light"] .pf-page input {
   color: #1e293b !important;
 }
 
-/* gọn thanh sub-menu Admin để không lặp logo và nút tài khoản với Navbar chung */
+
 .adm-page .adm-header {
   display: flex !important;
   position: sticky;
@@ -176,6 +172,16 @@ html[data-theme="light"] .pf-page input {
 .adm-page .adm-header .adm-brand,
 .adm-page .adm-header .adm-admin-btn {
   display: none;
+}
+
+/* giao diện sáng cho các trang Admin */
+html[data-theme="light"] .ad-page {
+  --ad-bg: #eaedf2;
+  --ad-card: #ffffff;
+  --ad-input: #f8fafc;
+  --ad-line: #dbe2ea;
+  --ad-muted: #64748b;
+  --ad-lime: #16a34a;
 }
 
 /* giao diện sáng cho các trang Admin dùng Admin.css */
@@ -227,7 +233,7 @@ html[data-theme="light"] .adm-page input[type="time"] {
   color-scheme: light;
 }
 
-/* badge trạng thái phim đẹp ở cả giao diện tối và sáng */
+
 .adm-page .adm-badge--now {
   background: rgba(34, 197, 94, 0.16);
   color: #4ade80;
@@ -250,4 +256,13 @@ html[data-theme="light"] .adm-page .adm-badge--soon {
   background: #dbeafe;
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
+}
+
+html[data-theme="light"] .date-btn-active {
+  border-color: #ff7347 !important;
+  color: #ff7347 !important;
+}
+
+html[data-theme="light"] .age-badge {
+  color: #ffffff !important;
 }

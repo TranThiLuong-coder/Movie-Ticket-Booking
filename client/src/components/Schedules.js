@@ -2,20 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getShowtimes } from "../services/showtimeService";
 
+
 const WEEKDAYS = ["C.Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 
 const buildNext7Days = () => {
+    const today = new Date();
     return Array.from({ length: 7 }, (_, i) => {
-        const d = new Date();
-        d.setDate(d.getDate() + i);
-        const iso = d.toISOString().split("T")[0];
-        const dayMonth = `${String(d.getDate()).padStart(2, "0")}/${String(
-        d.getMonth() + 1
-        ).padStart(2, "0")}`;
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+
         return {
-        iso,
-        dayMonth,
-        weekday: WEEKDAYS[d.getDay()],
+            iso: `${yyyy}-${mm}-${dd}`,
+            dayMonth: `${dd}/${mm}`,
+            weekday: i === 0 ? "Hôm nay" : WEEKDAYS[d.getDay()],
         };
     });
 };
@@ -39,27 +42,26 @@ const Schedules = () => {
     useEffect(() => {
         let isMounted = true;
         const fetchSchedules = async () => {
-        try {
-            setLoading(true);
-            const params = { date: selectedDate };
-            if (movieIdFilter) params.movieId = movieIdFilter;
+            try {
+                setLoading(true);
+                const params = { date: selectedDate };
+                if (movieIdFilter) params.movieId = movieIdFilter;
 
-            const res = await getShowtimes(params);
-            const list = Array.isArray(res) ? res : res?.data || res?.showtimes || [];
-            if (isMounted) setShowtimes(list);
-        } catch (err) {
-            console.error("Lỗi tải lịch chiếu:", err);
-        } finally {
-            if (isMounted) setLoading(false);
-        }
+                const res = await getShowtimes(params);
+                const list = Array.isArray(res) ? res : res?.data || res?.showtimes || [];
+                if (isMounted) setShowtimes(list);
+            } catch (err) {
+                console.error("Lỗi tải lịch chiếu:", err);
+            } finally {
+                if (isMounted) setLoading(false);
+            }
         };
         fetchSchedules();
         return () => {
-        isMounted = false;
+            isMounted = false;
         };
     }, [selectedDate, movieIdFilter]);
 
-    // Gom các suất chiếu theo từng phim
     const groupedByMovie = useMemo(() => {
         const map = new Map();
         showtimes.forEach((st) => {
@@ -81,35 +83,43 @@ const Schedules = () => {
             to="/"
             className="mb-4 inline-flex items-center gap-1.5 text-xs text-slate-400 transition hover:text-white"
             >
-            ← All showtimes
+            ← Trang chủ
             </Link>
 
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             {/* 7 ngày */}
             <div className="flex gap-2.5 overflow-x-auto pb-2">
                 {days.map((day) => {
-                const isActive = day.iso === selectedDate;
-                return (
-                    <button
-                    key={day.iso}
-                    type="button"
-                    onClick={() => setSelectedDate(day.iso)}
-                    className={`flex min-w-[72px] flex-col items-center rounded-xl border px-3 py-2.5 transition ${
-                        isActive
-                        ? "border-[#ff7347] bg-[#ff7347] text-white shadow-lg shadow-[#ff7347]/20"
-                        : "border-white/10 bg-[#1a2226] text-slate-300 hover:border-white/30"
-                    }`}
-                    >
-                    <span
-                        className={`rounded px-2 py-0.5 text-xs font-bold ${
-                        isActive ? "bg-white/20 text-white" : "bg-white/10 text-slate-200"
-                        }`}
-                    >
-                        {day.dayMonth}
-                    </span>
-                    <span className="mt-1.5 text-xs font-medium">{day.weekday}</span>
-                    </button>
-                );
+                    const isActive = day.iso === selectedDate;
+                    return (
+                        <button
+                            key={day.iso}
+                            type="button"
+                            onClick={() => setSelectedDate(day.iso)}
+                            className={`flex min-w-[72px] flex-col items-center rounded-xl border px-3 py-2.5 transition ${
+                                isActive
+                                    ? "date-btn-active border-[#ff7347] bg-[#1a2226] text-[#ff7347]"
+                                    : "border-white/10 bg-[#1a2226] text-slate-300 hover:border-white/30"
+                            }`}
+                        >
+                            <span
+                                className={`rounded px-2 py-0.5 text-xs font-bold ${
+                                    isActive
+                                        ? "bg-[#ff7347]/15 text-[#ff7347]"
+                                        : "bg-white/10 text-slate-200"
+                                }`}
+                            >
+                                {day.dayMonth}
+                            </span>
+                            <span
+                                className={`mt-1.5 text-xs font-medium ${
+                                    isActive ? "text-[#ff7347]" : ""
+                                }`}
+                            >
+                                {day.weekday}
+                            </span>
+                        </button>
+                    );
                 })}
             </div>
 
@@ -183,10 +193,10 @@ const Schedules = () => {
                     </Link>
                     {movie.trailer && (
                         <a
-                        href={movie.trailer}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2 block text-center text-xs font-medium text-[#ff7347] hover:underline"
+                            href={movie.trailer}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-2 block text-center text-xs font-medium text-[#ff7347] hover:underline"
                         >
                         Trailer
                         </a>
@@ -200,30 +210,33 @@ const Schedules = () => {
                     </p>
                     <div className="flex flex-wrap gap-3">
                         {items.map((st) => {
-                        const totalSeats = st.roomId?.seats?.length || 40;
-                        const bookedCount = st.bookedSeats?.length || 0;
-                        const available = Math.max(totalSeats - bookedCount, 0);
+                            const totalSeats =
+                                st.roomId?.rowsCount && st.roomId?.seatsPerRow
+                                    ? st.roomId.rowsCount * st.roomId.seatsPerRow
+                                    : st.roomId?.seats?.length || 80;
+                            const bookedCount = st.bookedSeats?.length || 0;
+                            const available = Math.max(totalSeats - bookedCount, 0);
 
-                        return (
-                            <button
-                            key={st._id}
-                            type="button"
-                            onClick={() => navigate(`/booking/${st._id}`)}
-                            className="group flex min-w-[110px] flex-col items-center rounded-lg border border-white/10 bg-[#232b30] px-4 py-2.5 transition hover:border-[#ff7347] hover:bg-[#ff7347]/15"
-                            >
-                            <span className="text-sm font-bold text-white group-hover:text-[#ff7347]">
-                                {formatTime(st.startTime)}
-                            </span>
-                            <span className="mt-0.5 text-[11px] text-slate-400">
-                                Còn {available}/{totalSeats} ghế
-                            </span>
-                            {st.roomId?.name && (
-                                <span className="mt-0.5 text-[10px] text-slate-500">
-                                {st.roomId.name}
+                            return (
+                                <button
+                                    key={st._id}
+                                    type="button"
+                                    onClick={() => navigate(`/booking/${st._id}`)}
+                                    className="group flex min-w-[110px] flex-col items-center rounded-lg border border-white/10 bg-[#232b30] px-4 py-2.5 transition hover:border-[#ff7347] hover:bg-[#ff7347]/15"
+                                >
+                                <span className="text-sm font-bold text-white group-hover:text-[#ff7347]">
+                                    {formatTime(st.startTime)}
                                 </span>
-                            )}
-                            </button>
-                        );
+                                <span className="mt-0.5 text-[11px] text-slate-400">
+                                    Còn {available}/{totalSeats} ghế
+                                </span>
+                                {st.roomId?.name && (
+                                    <span className="mt-0.5 text-[10px] text-slate-500">
+                                    {st.roomId.name}
+                                    </span>
+                                )}
+                                </button>
+                            );
                         })}
                     </div>
                     </div>

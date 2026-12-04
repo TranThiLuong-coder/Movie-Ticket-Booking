@@ -87,19 +87,43 @@ const Home = () => {
 
                 <div className="flex flex-wrap gap-3 pt-2">
                     <Link
-                    to={`/schedules?movieId=${featuredMovie._id}`}
-                    className="rounded-lg bg-[#ff7347] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#ff5a26]"
+                        to={`/schedules?movieId=${featuredMovie._id}`}
+                        className="btn-book-hero inline-flex items-center gap-2 rounded-xl bg-[#ff7347] px-6 py-3 text-sm font-bold text-black shadow-[0_0_20px_rgba(255,115,71,0.45)] transition hover:bg-[#ff5a26]"
                     >
-                    Đặt vé
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-4 w-4"
+                        >
+                            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                            <path d="M13 5v2" />
+                            <path d="M13 17v2" />
+                            <path d="M13 11v2" />
+                        </svg>
+                        <span>Đặt vé</span>
                     </Link>
+
                     {featuredMovie.trailer && (
-                    <button
-                        type="button"
-                        onClick={() => setTrailerUrl(featuredMovie.trailer)}
-                        className="flex items-center gap-2 rounded-lg border border-white/15 bg-[#1f282d] px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-                    >
-                        <span>▶</span> Xem trailer
-                    </button>
+                        <button
+                            type="button"
+                            onClick={() => setTrailerUrl(featuredMovie.trailer)}
+                            className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-[#1f282d] px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="currentColor"
+                                className="icon-play-trailer h-4 w-4 shrink-0 text-[#ff7347]"
+                            >
+                                <path d="M8 5.14v14l11-7-11-7z" />
+                            </svg>
+                            <span>Xem trailer</span>
+                        </button>
                     )}
                 </div>
                 </div>
@@ -107,9 +131,9 @@ const Home = () => {
                 <div className="md:col-span-6">
                 <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
                     <img
-                    src={featuredMovie.poster}
-                    alt={featuredMovie.title}
-                    className="h-[260px] w-full object-cover sm:h-[340px]"
+                        src={featuredMovie.poster}
+                        alt={featuredMovie.title}
+                        className="h-[260px] w-full object-cover sm:h-[340px]"
                     />
                 </div>
                 </div>
@@ -122,48 +146,48 @@ const Home = () => {
             {topMovies.length > 0 && (
             <section>
                 <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-white">
-                Bảng xếp hạng phim
+                    Bảng xếp hạng phim
                 </h2>
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {topMovies.map((movie, idx) => (
                     <article
-                    key={movie._id}
-                    className="flex gap-4 rounded-xl border border-white/10 bg-[#1a2226] p-4 transition hover:border-[#ff7347]/50"
+                        key={movie._id}
+                        className="flex gap-4 rounded-xl border border-white/10 bg-[#1a2226] p-4 transition hover:border-[#ff7347]/50"
                     >
                     <div className="relative h-36 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-800">
                         <img
-                        src={movie.poster}
-                        alt={movie.title}
-                        className="h-full w-full object-cover"
+                            src={movie.poster}
+                            alt={movie.title}
+                            className="h-full w-full object-cover"
                         />
                         <span
                         className={`absolute right-1.5 top-0 rounded-b px-2 py-0.5 text-[11px] font-bold text-white ${
                             idx === 0 ? "bg-red-600" : "bg-teal-600"
                         }`}
                         >
-                        Top {idx + 1}
+                            Top {idx + 1}
                         </span>
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between py-1">
                         <div>
-                        <Link
-                            to={`/movies/${movie._id}`}
-                            className="text-lg font-bold text-white hover:text-[#ff7347]"
-                        >
-                            {movie.title}
-                        </Link>
-                        <p className="mt-1 text-xs text-slate-400">
-                            {movie.duration} phút • {movie.genres?.join(", ")}
-                        </p>
+                            <Link
+                                to={`/movies/${movie._id}`}
+                                className="text-lg font-bold text-white hover:text-[#ff7347]"
+                            >
+                                {movie.title}
+                            </Link>
+                            <p className="mt-1 text-xs text-slate-400">
+                                {movie.duration} phút • {movie.genres?.join(", ")}
+                            </p>
                         </div>
                         <div>
-                        <Link
-                            to={`/schedules?movieId=${movie._id}`}
-                            className="inline-block rounded-lg bg-[#ff7347] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#ff5a26]"
-                        >
-                            Đặt vé
-                        </Link>
+                            <Link
+                                to={`/schedules?movieId=${movie._id}`}
+                                className="flex-1 rounded-lg bg-[#ff7347] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#ff5a26]"
+                            >
+                                Đặt vé
+                            </Link>
                         </div>
                     </div>
                     </article>

@@ -5,7 +5,7 @@ require('../models/Room');
 
 const getMovies = async (req, res) => {
     try {
-        const { search, genre, status, page = 1, limit = 8 } = req.query;
+        const { search, genre, status, page = 1, limit = 40 } = req.query;
         const filter = {};
 
         if (search) {
