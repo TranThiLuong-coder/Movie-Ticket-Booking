@@ -3,8 +3,18 @@ const Movie = require('../models/Movie');
 const Showtime = require('../models/Showtime');
 require('../models/Room');
 
+const syncReleasedMovies = async () => {
+    const todayVN = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+    const endOfTodayVN = new Date(`${todayVN}T23:59:59.999+07:00`);
+    await Movie.updateMany(
+        { status: 'COMING_SOON', releaseDate: { $lte: endOfTodayVN } },
+        { $set: { status: 'NOW_SHOWING' } }
+    );
+};
+
 const getMovies = async (req, res) => {
     try {
+        await syncReleasedMovies();
         const { search, genre, status, page = 1, limit = 40 } = req.query;
         const filter = {};
 
@@ -42,6 +52,7 @@ const getMovies = async (req, res) => {
 
     const getTopMovies = async (req, res) => {
         try {
+            await syncReleasedMovies();
             const movies = await Movie.find({ status: 'NOW_SHOWING' })
             .sort({ releaseDate: -1 })
             .limit(5);
@@ -53,6 +64,7 @@ const getMovies = async (req, res) => {
 
     const getMovieById = async (req, res) => {
     try {
+        await syncReleasedMovies();
         const { id } = req.params;
             if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ message: 'ID phim không hợp lệ' });

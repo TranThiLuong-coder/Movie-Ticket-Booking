@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import MovieCard from "./movie/MovieCard";
 import { getMovies } from "../services/movieService";
@@ -11,44 +11,52 @@ const getYoutubeEmbedUrl = (url) => {
 };
 
 const Home = () => {
-    const [movies, setMovies] = useState([]);
+    const [allMovies, setAllMovies] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
     const [selectedGenre, setSelectedGenre] = useState("ALL");
     const [activeTab, setActiveTab] = useState("NOW_SHOWING");
     const [trailerUrl, setTrailerUrl] = useState(null);
 
-    const debouncedSearch = useDebounce(search, 400);
+    const debouncedSearch = useDebounce(search, 200);
 
+    // Tải toàn bộ phim 1 lần khi vào trang để tìm kiếm & lọc tức thì, không nhấp nháy/nhảy trang
     useEffect(() => {
         let isMounted = true;
-        const fetchMovies = async () => {
-        try {
-            setLoading(true);
-            const params = {};
-            if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-            if (selectedGenre !== "ALL") params.genre = selectedGenre;
-
-            const res = await getMovies(params);
-            const list = Array.isArray(res) ? res : res?.data || res?.movies || [];
-            if (isMounted) setMovies(list);
-        } catch (err) {
-            console.error("Lỗi tải danh sách phim:", err);
-        } finally {
-            if (isMounted) setLoading(false);
-        }
+        const fetchAll = async () => {
+            try {
+                setLoading(true);
+                const res = await getMovies();
+                const list = Array.isArray(res) ? res : res?.data || res?.movies || [];
+                if (isMounted) setAllMovies(list);
+            } catch (err) {
+                console.error("Lỗi tải danh sách phim:", err);
+            } finally {
+                if (isMounted) setLoading(false);
+            }
         };
-        fetchMovies();
+        fetchAll();
         return () => {
-        isMounted = false;
+            isMounted = false;
         };
-    }, [debouncedSearch, selectedGenre]);
+    }, []);
 
-    const nowShowing = movies.filter((m) => m.status === "NOW_SHOWING");
-    const comingSoon = movies.filter((m) => m.status === "COMING_SOON");
-    const featuredMovie = nowShowing[0] || movies[0];
-    const topMovies = nowShowing.slice(0, 2);
-    const allGenres = ["ALL", ...new Set(movies.flatMap((m) => m.genres || []))];
+    const heroNowShowing = allMovies.filter((m) => m.status === "NOW_SHOWING");
+    const featuredMovie = heroNowShowing[0] || allMovies[0];
+    const topMovies = heroNowShowing.slice(0, 2);
+    const allGenres = ["ALL", ...new Set(allMovies.flatMap((m) => m.genres || []))];
+
+    const filteredMovies = useMemo(() => {
+        const keyword = debouncedSearch.trim().toLowerCase();
+        return allMovies.filter((m) => {
+            const matchTitle = !keyword || (m.title || "").toLowerCase().includes(keyword);
+            const matchGenre = selectedGenre === "ALL" || (m.genres || []).includes(selectedGenre);
+            return matchTitle && matchGenre;
+        });
+    }, [allMovies, debouncedSearch, selectedGenre]);
+
+    const nowShowing = filteredMovies.filter((m) => m.status === "NOW_SHOWING");
+    const comingSoon = filteredMovies.filter((m) => m.status === "COMING_SOON");
     const displayedMovies = activeTab === "NOW_SHOWING" ? nowShowing : comingSoon;
 
     return (
@@ -255,6 +263,7 @@ const Home = () => {
                 </div>
             </div>
 
+            <div className="min-h-[360px]">
             {loading ? (
                 <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
                 {[1, 2, 3, 4].map((n) => (
@@ -272,6 +281,7 @@ const Home = () => {
                 ))}
                 </div>
             )}
+            </div>
             </section>
         </div>
 
