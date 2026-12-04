@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Movie = require('../models/Movie');
 const Showtime = require('../models/Showtime');
+const Booking = require('../models/Booking');
 require('../models/Room');
 
 const getShowtimes = async (req, res) => {
@@ -25,7 +26,34 @@ const getShowtimes = async (req, res) => {
         .populate("roomId", "name rowsCount seatsPerRow")
         .sort({ startTime: 1 });
 
-        res.status(200).json(showtimes);
+        const showtimeIds = showtimes.map((s) => s._id);
+        const confirmedBookings = await Booking.find({
+            showtime: { $in: showtimeIds },
+            status: 'CONFIRMED',
+        }).select('showtime seats.seatCode');
+
+        const bookedMap = new Map();
+        confirmedBookings.forEach((b) => {
+            const key = String(b.showtime);
+            if (!bookedMap.has(key)) bookedMap.set(key, new Set());
+            const set = bookedMap.get(key);
+            (b.seats || []).forEach((seat) => {
+                if (seat.seatCode) set.add(seat.seatCode);
+            });
+        });
+
+        const result = showtimes.map((st) => {
+            const obj = st.toObject();
+            const bookedSet = new Set(bookedMap.get(String(st._id)) || []);
+            (obj.seats || []).forEach((s) => {
+                if (s.status === 'BOOKED' && s.seatCode) bookedSet.add(s.seatCode);
+            });
+            delete obj.seats;
+            obj.bookedSeats = Array.from(bookedSet);
+            return obj;
+        });
+
+        res.status(200).json(result);
     } catch (error) {
         res.status(500).json({ message: 'Lỗi lấy lịch chiếu', error: error.message });
     }
