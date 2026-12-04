@@ -35,6 +35,14 @@ exports.createBooking = async (req, res, next) => {
       });
     }
 
+    // không cho phép đặt vé cho suất đã qua giờ hoặc sát giờ chiếu (dưới 15 phút)
+    if (new Date(showtime.startTime).getTime() <= Date.now() + 15 * 60 * 1000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Đã hết thời gian đặt vé online (cần đặt trước giờ chiếu ít nhất 15 phút)!'
+      });
+    }
+
     const requestedSeatCodes = seats.map((s) => s.seatCode);
 
     // kiểm tra xem ghế đã có người đặt trước chưa

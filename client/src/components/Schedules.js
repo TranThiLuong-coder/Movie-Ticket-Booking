@@ -63,14 +63,16 @@ const Schedules = () => {
     }, [selectedDate, movieIdFilter]);
 
     const groupedByMovie = useMemo(() => {
+        const cutoff = Date.now() + 15 * 60 * 1000;
         const map = new Map();
         showtimes.forEach((st) => {
-        const movie = st.movieId;
-        if (!movie || !movie._id) return;
-        if (!map.has(movie._id)) {
-            map.set(movie._id, { movie, items: [] });
-        }
-        map.get(movie._id).items.push(st);
+            if (new Date(st.startTime).getTime() <= cutoff) return;
+            const movie = st.movieId;
+            if (!movie || !movie._id) return;
+            if (!map.has(movie._id)) {
+                map.set(movie._id, { movie, items: [] });
+            }
+            map.get(movie._id).items.push(st);
         });
         return Array.from(map.values());
     }, [showtimes]);
