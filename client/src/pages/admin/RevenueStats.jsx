@@ -17,30 +17,70 @@ const toMillion = (v) => `${(v / 1e6).toLocaleString("vi-VN", { maximumFractionD
 const fmtDate = (d) => d.split("-").reverse().join("/");
 
 export default function RevenueStats() {
-  const [data, setData] = useState({ byMovie: [], byDay: [] });
+  const [data, setData] = useState({ byMovie: [], byDay: [], availableMonths: [] });
+  const [selectedMonth, setSelectedMonth] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    setLoading(true);
     api
-      .get("/admin/stats/revenue")
+      .get("/admin/stats/revenue", {
+        params: selectedMonth ? { month: selectedMonth } : undefined,
+      })
       .then((res) => setData(res.data))
       .catch((err) => setError(err.response?.data?.message || "Không tải được thống kê"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [selectedMonth]);
 
-  const isDemo = !loading && data.byMovie.length === 0 && data.byDay.length === 0;
+  const isDemo = !loading && !selectedMonth && data.byMovie.length === 0 && data.byDay.length === 0;
   const byMovie = isDemo ? DEMO_MOVIES : data.byMovie;
   const byDay = isDemo ? DEMO_DAYS : data.byDay;
+  const availableMonths = data.availableMonths || [];
   const max = Math.max(...byMovie.map((m) => m.revenue), 1);
   const tag = isDemo ? "Dữ liệu minh họa" : "Dữ liệu thực";
   const totalRevenue = byMovie.reduce((sum, m) => sum + (Number(m.revenue) || 0), 0);
   const totalTickets = byDay.reduce((sum, d) => sum + (Number(d.tickets) || 0), 0);
 
+  const fmtMonthLabel = (ym) => {
+    const [y, m] = ym.split("-");
+    return `Tháng ${m}/${y}`;
+  };
+
   return (
     <>
-      <h1 className="adm-title">Thống kê doanh thu</h1>
-      <p className="adm-sub">Theo dõi doanh thu và hiệu quả kinh doanh hệ thống</p>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+          gap: "12px",
+          marginBottom: "18px",
+        }}
+      >
+        <div>
+          <h1 className="adm-title">Thống kê doanh thu</h1>
+          <p className="adm-sub" style={{ marginBottom: 0 }}>
+            Theo dõi doanh thu và hiệu quả kinh doanh hệ thống
+          </p>
+        </div>
+
+        <div className="adm-field" style={{ minWidth: "180px" }}>
+          <select
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            aria-label="Lọc doanh thu theo tháng"
+          >
+            <option value="">Tất cả các tháng</option>
+            {availableMonths.map((ym) => (
+              <option key={ym} value={ym}>
+                {fmtMonthLabel(ym)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       {error && <p className="adm-alert ad-alert--error">{error}</p>}
 

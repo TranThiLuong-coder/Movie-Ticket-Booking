@@ -354,6 +354,21 @@ exports.revenueStats = async (req, res, next) => {
       ? { $cond: [{ $isArray: `$${bf.seats}` }, { $size: `$${bf.seats}` }, 1] }
       : 1;
 
+    const { month } = req.query; // định dạng YYYY-MM (nếu có)
+    const monthFilterStages = [];
+    if (month && /^\d{4}-\d{2}$/.test(month)) {
+      const [y, m] = month.split("-").map(Number);
+      const startOfMonth = new Date(`${month}-01T00:00:00.000+07:00`);
+      const nextMonthYear = m === 12 ? y + 1 : y;
+      const nextMonth = String(m === 12 ? 1 : m + 1).padStart(2, "0");
+      const endOfMonth = new Date(`${nextMonthYear}-${nextMonth}-01T00:00:00.000+07:00`);
+      monthFilterStages.push({
+        $match: {
+          [`st.${f.start}`]: { $gte: startOfMonth, $lt: endOfMonth },
+        },
+      });
+    }
+
     const basePipeline = [
       { $match: matchStage },
       {
@@ -367,9 +382,10 @@ exports.revenueStats = async (req, res, next) => {
       { $unwind: "$st" },
     ];
 
-    const [byMovie, byDay] = await Promise.all([
+    const [byMovie, byDay, monthDocs] = await Promise.all([
       B.aggregate([
         ...basePipeline,
+        ...monthFilterStages,
         {
           $lookup: {
             from: movieCol,
@@ -391,6 +407,7 @@ exports.revenueStats = async (req, res, next) => {
       ]),
       B.aggregate([
         ...basePipeline,
+        ...monthFilterStages,
         {
           $group: {
             _id: {
@@ -407,9 +424,25 @@ exports.revenueStats = async (req, res, next) => {
         { $project: { _id: 0, date: "$_id", revenue: 1, tickets: 1 } },
         { $sort: { date: -1 } },
       ]),
+      B.aggregate([
+        ...basePipeline,
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: "%Y-%m",
+                date: `$st.${f.start}`,
+                timezone: "Asia/Ho_Chi_Minh",
+              },
+            },
+          },
+        },
+        { $sort: { _id: -1 } },
+      ]),
     ]);
 
-    res.json({ byMovie, byDay });
+    const availableMonths = monthDocs.map((d) => d._id).filter(Boolean);
+    res.json({ byMovie, byDay, availableMonths });
   } catch (err) {
     next(err);
   }
