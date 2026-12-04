@@ -47,76 +47,74 @@ export default function RoomManager() {
       <h1 className="adm-title">Quản lý rạp</h1>
       <p className="adm-sub">Thêm mới và quản lý danh sách phòng chiếu của rạp.</p>
 
-      {msg.text && <p className={`adm-alert ad-alert--${msg.type}`}>{msg.text}</p>}
+      {msg.text && <p className={`adm-alert adm-alert--${msg.type}`}>{msg.text}</p>}
 
-      <section className="adm-card">
+      <form className="adm-card" onSubmit={onSubmit}>
         <div className="adm-card-head">
           <h2>Thêm phòng chiếu</h2>
         </div>
 
-        <form onSubmit={onSubmit}>
-          <div className="adm-form-grid ad-form-grid--2">
-            <div className="adm-field">
-              <label htmlFor="room-name">Tên phòng</label>
-              <input
-                id="room-name"
-                name="name"
-                type="text"
-                value={form.name}
-                onChange={onChange}
-                placeholder="VD: Phòng chiếu 03"
-                required
-              />
-            </div>
-
-            <div className="adm-field">
-              <label htmlFor="room-vip">Hàng VIP (cách nhau dấu phẩy)</label>
-              <input
-                id="room-vip"
-                name="vipRows"
-                type="text"
-                value={form.vipRows}
-                onChange={onChange}
-                placeholder="VD: D, E, F"
-              />
-            </div>
-
-            <div className="adm-field">
-              <label htmlFor="room-rows">Số hàng ghế (1 - 12)</label>
-              <input
-                id="room-rows"
-                name="rowsCount"
-                type="number"
-                min="1"
-                max="12"
-                value={form.rowsCount}
-                onChange={onChange}
-                required
-              />
-            </div>
-
-            <div className="adm-field">
-              <label htmlFor="room-cols">Ghế mỗi hàng (4 - 14)</label>
-              <input
-                id="room-cols"
-                name="seatsPerRow"
-                type="number"
-                min="4"
-                max="14"
-                value={form.seatsPerRow}
-                onChange={onChange}
-                required
-              />
-            </div>
+        <div className="adm-form-grid adm-form-grid--2">
+          <div className="adm-field">
+            <label htmlFor="room-name">Tên phòng</label>
+            <input
+              id="room-name"
+              name="name"
+              type="text"
+              value={form.name}
+              onChange={onChange}
+              placeholder="VD: Phòng chiếu 03"
+              required
+            />
           </div>
 
-          <div className="adm-form-actions">
-            <button type="submit" className="adm-submit" disabled={submitting}>
-              {submitting ? "Đang tạo..." : "Thêm phòng"}
-            </button>
+          <div className="adm-field">
+            <label htmlFor="room-vip">Hàng VIP (cách nhau dấu phẩy)</label>
+            <input
+              id="room-vip"
+              name="vipRows"
+              type="text"
+              value={form.vipRows}
+              onChange={onChange}
+              placeholder="VD: D, E, F"
+            />
           </div>
-        </form>
-      </section>
+
+          <div className="adm-field">
+            <label htmlFor="room-rows">Số hàng ghế (1 - 12)</label>
+            <input
+              id="room-rows"
+              name="rowsCount"
+              type="number"
+              min="1"
+              max="12"
+              value={form.rowsCount}
+              onChange={onChange}
+              required
+            />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="room-cols">Ghế mỗi hàng (4 - 14)</label>
+            <input
+              id="room-cols"
+              name="seatsPerRow"
+              type="number"
+              min="4"
+              max="14"
+              value={form.seatsPerRow}
+              onChange={onChange}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="adm-form-actions">
+          <button type="submit" className="adm-btn" disabled={submitting}>
+            {submitting ? "Đang tạo..." : "Thêm phòng"}
+          </button>
+        </div>
+      </form>
 
       <section className="adm-card">
         <div className="adm-card-head">
