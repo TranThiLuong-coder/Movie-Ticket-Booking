@@ -206,17 +206,16 @@ const seedData = async () => {
 
     await Booking.create({
       bookingCode: "BK20260001",
-      userId: member._id,
-      showtimeId: firstShowtime._id,
-      voucherId: voucherFixed._id,
+      user: member._id,
+      showtime: firstShowtime._id,
+      voucherCode: voucherFixed.code,
       seats: [
-        { seatCode: "D4", seatType: "VIP", price: 95000 },
-        { seatCode: "D5", seatType: "VIP", price: 95000 },
+        { seatCode: "D4", type: "VIP", price: 95000 },
+        { seatCode: "D5", type: "VIP", price: 95000 },
       ],
-      totalAmount: 190000,
+      totalAmount: 170000,
       discountAmount: 20000,
-      finalAmount: 170000,
-      paymentMethod: "QR",
+      paymentMethod: "MOMO",
       status: "CONFIRMED",
     });
 

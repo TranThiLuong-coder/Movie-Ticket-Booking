@@ -82,7 +82,9 @@ node src/seed.js
 ```
 Script này sẽ khởi tạo sẵn dữ liệu mẫu gồm: tài khoản Admin/Member, danh sách phim, phòng chiếu, suất chiếu, mã giảm giá (`GIAM20K`, `SALE10`) và đơn đặt vé mẫu.
 
-*(Ngoài ra có script phụ `node src/seed-admin.js` để tạo riêng tài khoản Admin mà không xóa dữ liệu hiện có).*
+*(Ngoài ra có 2 script phụ hỗ trợ khi cần, không xóa dữ liệu hiện có:)*
+- `node src/seed-admin.js`: Tạo hoặc nâng quyền tài khoản Admin mặc định (`admin@bhc.cine` / `admin12345`) — lưu ý file này đọc biến `MONGO_URI` trong `.env`.
+- `node src/reset-password.js <email> <mat_khau_moi>`: Đặt lại mật khẩu cho một tài khoản bất kỳ trong DB — cũng đọc biến `MONGO_URI` trong `.env`.
 
 ---
 
